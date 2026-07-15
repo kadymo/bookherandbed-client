@@ -36,6 +36,7 @@ test:
 test_e2e:
   stage: test
   image: cypress/included:15.18.1
+  entrypoint: ["/bin/sh", "-c"]
   script:
     - cypress run
   artifacts:
