@@ -1,27 +1,73 @@
-# Client
+![](.gitlab/bookherandbed.svg)
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 18.2.21.
+<center>
 
-## Development server
+# BookHer&Bed Client
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+The client service for the BookHer&Bed application.
 
-## Code scaffolding
+</center>
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+## Overview
 
-## Build
+This repository contains the Angular-based frontend for the **BookHer&Bed** project. It provides the user interface for interacting with the backend API.
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+## Technologies
 
-## Running unit tests
+- **Framework:** [Angular](https://angular.dev/)
+- **Language:** [TypeScript](https://www.typescriptlang.org/)
+- **Runtime:** [Node.js](https://nodejs.org/)
+- **Testing:** [Jasmine](https://jasmine.github.io/) & [Karma](https://karma-runner.github.io/)
+- **CI/CD:** [GitLab CI/CD](https://docs.gitlab.com/ee/ci/)
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+## Prerequisites
 
-## Running end-to-end tests
+Before you begin, ensure you have the following installed:
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+- [Node.js](https://nodejs.org/) (v22.x recommended)
+- [npm](https://www.npmjs.com/)
+- [Angular CLI](https://angular.dev/tools/cli)
 
-## Further help
+## Installation & Local Development
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+1. **Clone the repository:**
+   ```bash
+   git clone <repository-url>
+   cd client
+   ```
+
+2. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+
+3. **Start the development server:**
+   ```bash
+   npm run start
+   ```
+   The client will be running at `http://localhost:4200` (default Angular port).
+
+## Running Tests
+
+The project uses Karma/Jasmine for testing.
+
+**Run Tests:**
+```bash
+npm run test
+```
+
+## Available Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run start` | Starts the development server. |
+| `npm run build` | Compiles the application for production. |
+| `npm run test` | Runs the test suite. |
+| `npm run lint` | Runs ESLint to check for code quality issues. |
+
+## CI/CD
+
+This project uses GitLab CI/CD to automate testing and building. Every push to the repository triggers a pipeline that performs:
+1. **Linting:** Ensures code style consistency.
+2. **Testing:** Runs unit tests to prevent regressions.
+3. **Build:** Verifies that the application compiles successfully.
