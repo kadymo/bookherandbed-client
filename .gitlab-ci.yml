@@ -21,10 +21,20 @@ lint:
 test:
   stage: test
   script:
-    - npm run test -- --no-watch --code-coverage
+    - npm run test -- --watch=false --browsers=ChromeHeadless
   artifacts:
     paths:
       - coverage/
+    expire_in: 1 week
+
+test_e2e:
+  stage: test
+  script:
+    - npm run cy:run
+  artifacts:
+    paths:
+      - cypress/screenshots/
+      - cypress/videos/
     expire_in: 1 week
 
 build:
