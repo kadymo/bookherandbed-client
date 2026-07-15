@@ -41,3 +41,13 @@ build:
     paths:
       - dist/
     expire_in: 1 week
+
+pages:
+  stage: build
+  script:
+    - npm run docs
+    - mv documentation public
+  artifacts:
+    paths:
+      - public
+    expire_in: 1 week
