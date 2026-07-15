@@ -21,6 +21,11 @@ lint:
 
 test:
   stage: test
+  before_script:
+    - apk add --no-cache git chromium xvfb
+    - npm ci --cache .npm --prefer-offline
+  variables:
+    CHROME_BIN: /usr/bin/chromium-browser
   script:
     - npm run test -- --watch=false --browsers=ChromeHeadless
   artifacts:
@@ -31,8 +36,10 @@ test:
 test_e2e:
   stage: test
   before_script:
-    - apk add --no-cache git xvfb gtk+3.0 libnotify-dev libxtst-dev libnss3 libxss1
+    - apk add --no-cache git chromium xvfb gtk+3.0 libnotify-dev libxtst-dev nss nss-tools
     - npm ci --cache .npm --prefer-offline
+  variables:
+    CHROME_BIN: /usr/bin/chromium-browser
   script:
     - npm run cy:run
   artifacts:
