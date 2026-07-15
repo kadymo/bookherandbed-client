@@ -1,2 +1,2 @@
-npm test -- --watch=false
+npm test -- --watch=false --browsers=ChromeHeadless
 npx lint-staged
