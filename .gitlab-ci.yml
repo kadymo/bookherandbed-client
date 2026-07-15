@@ -27,7 +27,7 @@ test:
   variables:
     CHROME_BIN: /usr/bin/chromium-browser
   script:
-    - npm run test -- --watch=false --browsers=ChromeHeadless
+    - npm run test -- --watch=false
   artifacts:
     paths:
       - coverage/
