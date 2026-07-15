@@ -36,8 +36,6 @@ test:
 test_e2e:
   stage: test
   image: cypress/included:15.18.1
-  before_script:
-    - npm ci --cache .npm --prefer-offline
   script:
     - cypress run
   artifacts:
