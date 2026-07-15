@@ -39,7 +39,7 @@ test_e2e:
   before_script:
     - npm ci --cache .npm --prefer-offline
   script:
-    - npm run cy:run
+    - cypress run
   artifacts:
     paths:
       - cypress/screenshots/
