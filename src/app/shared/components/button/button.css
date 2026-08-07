@@ -1,0 +1,12 @@
+button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  background: royalblue;
+  color: white;
+  cursor: pointer;
+}
+
+button:hover {
+  opacity: 0.9;
+}

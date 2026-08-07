@@ -1,0 +1,11 @@
+.content{
+
+  width:min(100%, var(--container-width));
+
+  margin:auto;
+
+  min-height:calc(100vh - 80px);
+
+  padding:48px 24px;
+
+}
