@@ -1,0 +1,31 @@
+<section class="home-container">
+  <header class="hero" *ngIf="!selectedHotel">
+    <div class="container">
+      <h1 class="title">Encontre o seu refúgio ideal</h1>
+      <p class="subtitle">Descubra hotéis exclusivos com as melhores promoções para você e sua família.</p>
+    </div>
+  </header>
+
+  <div class="container main-content">
+    <!-- View de Detalhes -->
+    <div *ngIf="selectedHotel; else listView" class="hotel-details">
+      <button (click)="router.navigate(['/'])">Voltar para lista</button>
+      <h2>{{ selectedHotel.name }}</h2>
+      <p>{{ selectedHotel.description }}</p>
+      <p>{{ selectedHotel.city }}, {{ selectedHotel.state }} - {{ selectedHotel.country }}</p>
+    </div>
+
+    <!-- View de Lista -->
+    <ng-template #listView>
+      <div class="section-header">
+        <h2 class="section-title">Hotéis em Destaque</h2>
+        <p class="section-desc">Confira nossas opções selecionadas com carinho.</p>
+      </div>
+
+      <app-hotel-list
+        [hotels]="hotels"
+        (hotelSelected)="onHotelSelected($event)">
+      </app-hotel-list>
+    </ng-template>
+  </div>
+</section>

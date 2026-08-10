@@ -1,0 +1,11 @@
+<div class="hotel-grid">
+  <app-hotel-card
+    *ngFor="let hotel of hotels"
+    [hotel]="hotel"
+    (hotelSelected)="onHotelSelected($event)">
+  </app-hotel-card>
+</div>
+
+<div *ngIf="hotels.length === 0" class="no-results">
+  <p>Nenhum hotel encontrado no momento.</p>
+</div>

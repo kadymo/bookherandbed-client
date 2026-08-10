@@ -1,0 +1,13 @@
+.hotel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 32px;
+  padding: 16px 0;
+}
+
+.no-results {
+  text-align: center;
+  padding: 60px;
+  color: var(--color-gray-dark);
+  font-size: 1.1rem;
+}
