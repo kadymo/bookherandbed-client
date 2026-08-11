@@ -1,13 +1,18 @@
 <div class="auth-container">
   <div class="auth-card">
     <div class="auth-header">
+      <div class="auth-logo-wrapper">
+        <img src="/bookherandbed-logo.svg" alt="BOOKHER & Bed" class="auth-logo" />
+      </div>
       <h2>Criar nova conta</h2>
       <p>Preencha os campos abaixo para se cadastrar na plataforma.</p>
     </div>
 
     @if (backendError()) {
       <div class="alert alert-error" role="alert">
-        <span class="alert-icon">⚠️</span>
+        <span class="alert-icon">
+          <ng-icon name="lucideCircleAlert"></ng-icon>
+        </span>
         <span class="alert-message">{{ backendError() }}</span>
       </div>
     }
@@ -15,14 +20,17 @@
     <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate class="auth-form">
       <div class="form-group">
         <label for="username">Nome de usuário</label>
-        <input
-          id="username"
-          type="text"
-          formControlName="username"
-          placeholder="SeuNome"
-          [class.is-invalid]="isFieldInvalid('username')"
-          autocomplete="username"
-        />
+        <div class="input-wrapper">
+          <ng-icon name="lucideUser" class="input-icon"></ng-icon>
+          <input
+            id="username"
+            type="text"
+            formControlName="username"
+            placeholder="SeuNome"
+            [class.is-invalid]="isFieldInvalid('username')"
+            autocomplete="username"
+          />
+        </div>
         @if (isFieldInvalid('username')) {
           <span class="error-text">{{ getFieldError('username') }}</span>
         }
@@ -30,14 +38,17 @@
 
       <div class="form-group">
         <label for="email">E-mail</label>
-        <input
-          id="email"
-          type="email"
-          formControlName="email"
-          placeholder="seu@email.com"
-          [class.is-invalid]="isFieldInvalid('email')"
-          autocomplete="email"
-        />
+        <div class="input-wrapper">
+          <ng-icon name="lucideMail" class="input-icon"></ng-icon>
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="seu@email.com"
+            [class.is-invalid]="isFieldInvalid('email')"
+            autocomplete="email"
+          />
+        </div>
         @if (isFieldInvalid('email')) {
           <span class="error-text">{{ getFieldError('email') }}</span>
         }
@@ -45,14 +56,17 @@
 
       <div class="form-group">
         <label for="password">Senha</label>
-        <input
-          id="password"
-          type="password"
-          formControlName="password"
-          placeholder="••••••••"
-          [class.is-invalid]="isFieldInvalid('password')"
-          autocomplete="new-password"
-        />
+        <div class="input-wrapper">
+          <ng-icon name="lucideLock" class="input-icon"></ng-icon>
+          <input
+            id="password"
+            type="password"
+            formControlName="password"
+            placeholder="••••••••"
+            [class.is-invalid]="isFieldInvalid('password')"
+            autocomplete="new-password"
+          />
+        </div>
         @if (isFieldInvalid('password')) {
           <span class="error-text">{{ getFieldError('password') }}</span>
         }
@@ -60,14 +74,17 @@
 
       <div class="form-group">
         <label for="confirmPassword">Confirmar senha</label>
-        <input
-          id="confirmPassword"
-          type="password"
-          formControlName="confirmPassword"
-          placeholder="••••••••"
-          [class.is-invalid]="isFieldInvalid('confirmPassword')"
-          autocomplete="new-password"
-        />
+        <div class="input-wrapper">
+          <ng-icon name="lucideLock" class="input-icon"></ng-icon>
+          <input
+            id="confirmPassword"
+            type="password"
+            formControlName="confirmPassword"
+            placeholder="••••••••"
+            [class.is-invalid]="isFieldInvalid('confirmPassword')"
+            autocomplete="new-password"
+          />
+        </div>
         @if (isFieldInvalid('confirmPassword')) {
           <span class="error-text">{{ getFieldError('confirmPassword') }}</span>
         }
@@ -78,6 +95,7 @@
           <span class="spinner"></span>
           <span>Cadastrando...</span>
         } @else {
+          <ng-icon name="lucideUserPlus"></ng-icon>
           <span>Cadastrar</span>
         }
       </button>

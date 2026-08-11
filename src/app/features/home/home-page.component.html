@@ -1,31 +1,144 @@
 <section class="home-container">
-  <header class="hero" *ngIf="!selectedHotel">
-    <div class="container">
-      <h1 class="title">Encontre o seu refúgio ideal</h1>
-      <p class="subtitle">Descubra hotéis exclusivos com as melhores promoções para você e sua família.</p>
-    </div>
-  </header>
+  <div class="container">
+    <!-- Hero Banner Card (Contained within max-width container with matching border & radius) -->
+    <header class="hero" *ngIf="!selectedHotel">
+      <div class="hero-inner">
+        <h1 class="title">Encontre o seu refúgio <span class="highlight-yellow">ideal</span></h1>
+        <p class="subtitle">Descubra acomodações exclusivas com ofertas e descontos imperdíveis para você e sua família.</p>
 
-  <div class="container main-content">
-    <!-- View de Detalhes -->
-    <div *ngIf="selectedHotel; else listView" class="hotel-details">
-      <button (click)="router.navigate(['/'])">Voltar para lista</button>
-      <h2>{{ selectedHotel.name }}</h2>
-      <p>{{ selectedHotel.description }}</p>
-      <p>{{ selectedHotel.city }}, {{ selectedHotel.state }} - {{ selectedHotel.country }}</p>
-    </div>
+        <!-- Search & Filter Card -->
+        <div class="search-filter-card">
+          <form [formGroup]="filterForm" (ngSubmit)="onSearch()" class="filter-form">
+            <div class="filter-primary-row">
+              <div class="filter-group search-query-group">
+                <label for="searchQuery">Aonde você quer ir?</label>
+                <div class="input-with-icon">
+                  <ng-icon name="lucideSearch" class="field-icon"></ng-icon>
+                  <input
+                    id="searchQuery"
+                    type="text"
+                    formControlName="query"
+                    placeholder="Nome do hotel..."
+                    (input)="onSearch()"
+                  />
+                </div>
+              </div>
+            </div>
 
-    <!-- View de Lista -->
-    <ng-template #listView>
-      <div class="section-header">
-        <h2 class="section-title">Hotéis em Destaque</h2>
-        <p class="section-desc">Confira nossas opções selecionadas com carinho.</p>
+            <div class="filter-grid-row">
+              <div class="filter-group">
+                <label for="checkIn">Check-in</label>
+                <div class="input-with-icon">
+                  <ng-icon name="lucideCalendar" class="field-icon"></ng-icon>
+                  <input
+                    id="checkIn"
+                    type="date"
+                    formControlName="checkIn"
+                    (change)="onSearch()"
+                  />
+                </div>
+              </div>
+
+              <div class="filter-group">
+                <label for="checkOut">Check-out</label>
+                <div class="input-with-icon">
+                  <ng-icon name="lucideCalendar" class="field-icon"></ng-icon>
+                  <input
+                    id="checkOut"
+                    type="date"
+                    formControlName="checkOut"
+                    (change)="onSearch()"
+                  />
+                </div>
+              </div>
+
+              <div class="filter-group">
+                <label for="adults">Adultos</label>
+                <div class="input-with-icon">
+                  <ng-icon name="lucideUser" class="field-icon"></ng-icon>
+                  <select id="adults" formControlName="adults" (change)="onSearch()">
+                    <option value="">Qualquer quantidade</option>
+                    <option value="1">1 Adulto</option>
+                    <option value="2">2 Adultos</option>
+                    <option value="3">3 Adultos</option>
+                    <option value="4">4+ Adultos</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="filter-group">
+                <label for="children">Crianças</label>
+                <div class="input-with-icon">
+                  <ng-icon name="lucideUsers" class="field-icon"></ng-icon>
+                  <select id="children" formControlName="children" (change)="onSearch()">
+                    <option value="">Qualquer quantidade</option>
+                    <option value="0">Sem crianças</option>
+                    <option value="1">1 Criança</option>
+                    <option value="2">2 Crianças</option>
+                    <option value="3">3+ Crianças</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="filter-group">
+                <label for="maxPrice">Preço máximo (R$)</label>
+                <div class="input-with-icon">
+                  <ng-icon name="lucideDollarSign" class="field-icon"></ng-icon>
+                  <input
+                    id="maxPrice"
+                    type="number"
+                    formControlName="maxPrice"
+                    placeholder="Ex: 500"
+                    (input)="onSearch()"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="filter-actions-row">
+              <button type="submit" class="search-submit-btn">
+                <ng-icon name="lucideSearch"></ng-icon>
+                <span>Pesquisar Hotéis</span>
+              </button>
+
+              @if (hasActiveFilter()) {
+                <button type="button" class="clear-filter-btn" (click)="clearFilters()">
+                  <ng-icon name="lucideX"></ng-icon>
+                  <span>Limpar Filtros</span>
+                </button>
+              }
+            </div>
+          </form>
+        </div>
       </div>
+    </header>
 
+    <!-- View de Detalhes do Hotel -->
+    <div *ngIf="selectedHotel; else listView" class="hotel-details-wrapper">
+      <app-hotel-detail
+        [hotel]="selectedHotel"
+        (back)="onBackToList()">
+      </app-hotel-detail>
+    </div>
+
+    <!-- View de Lista de Hotéis -->
+    <ng-template #listView>
       <app-hotel-list
-        [hotels]="hotels"
+        [hotels]="filteredHotels"
         (hotelSelected)="onHotelSelected($event)">
       </app-hotel-list>
+
+      @if (hasActiveFilter() && filteredHotels.length === 0) {
+        <div class="empty-results-box">
+          <ng-icon name="lucideSlidersHorizontal" class="empty-icon"></ng-icon>
+          <h3>Nenhum hotel encontrado com estes filtros</h3>
+          <p>Tente ajustar os critérios de pesquisa ou remover os filtros aplicados.</p>
+          <button class="clear-filter-btn margin-top" (click)="clearFilters()">
+            <ng-icon name="lucideX"></ng-icon>
+            <span>Limpar Filtros</span>
+          </button>
+        </div>
+      }
     </ng-template>
   </div>
 </section>

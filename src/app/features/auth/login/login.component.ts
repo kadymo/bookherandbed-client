@@ -2,11 +2,14 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideMail, lucideLock, lucideLogIn, lucideCircleAlert } from '@ng-icons/lucide';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, NgIcon],
+  providers: [provideIcons({ lucideMail, lucideLock, lucideLogIn, lucideCircleAlert })],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css'
 })

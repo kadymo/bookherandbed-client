@@ -2,6 +2,8 @@ import { Component, inject, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideUser, lucideMail, lucideLock, lucideUserPlus, lucideCircleAlert } from '@ng-icons/lucide';
 
 function passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
   const password = control.get('password')?.value;
@@ -15,7 +17,8 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, NgIcon],
+  providers: [provideIcons({ lucideUser, lucideMail, lucideLock, lucideUserPlus, lucideCircleAlert })],
   templateUrl: './register.component.html',
   styleUrl: './register.component.css'
 })
