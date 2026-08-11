@@ -1,0 +1,90 @@
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="auth-header">
+      <h2>Criar nova conta</h2>
+      <p>Preencha os campos abaixo para se cadastrar na plataforma.</p>
+    </div>
+
+    @if (backendError()) {
+      <div class="alert alert-error" role="alert">
+        <span class="alert-icon">⚠️</span>
+        <span class="alert-message">{{ backendError() }}</span>
+      </div>
+    }
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate class="auth-form">
+      <div class="form-group">
+        <label for="username">Nome de usuário</label>
+        <input
+          id="username"
+          type="text"
+          formControlName="username"
+          placeholder="SeuNome"
+          [class.is-invalid]="isFieldInvalid('username')"
+          autocomplete="username"
+        />
+        @if (isFieldInvalid('username')) {
+          <span class="error-text">{{ getFieldError('username') }}</span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="email">E-mail</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          placeholder="seu@email.com"
+          [class.is-invalid]="isFieldInvalid('email')"
+          autocomplete="email"
+        />
+        @if (isFieldInvalid('email')) {
+          <span class="error-text">{{ getFieldError('email') }}</span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="password">Senha</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          placeholder="••••••••"
+          [class.is-invalid]="isFieldInvalid('password')"
+          autocomplete="new-password"
+        />
+        @if (isFieldInvalid('password')) {
+          <span class="error-text">{{ getFieldError('password') }}</span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">Confirmar senha</label>
+        <input
+          id="confirmPassword"
+          type="password"
+          formControlName="confirmPassword"
+          placeholder="••••••••"
+          [class.is-invalid]="isFieldInvalid('confirmPassword')"
+          autocomplete="new-password"
+        />
+        @if (isFieldInvalid('confirmPassword')) {
+          <span class="error-text">{{ getFieldError('confirmPassword') }}</span>
+        }
+      </div>
+
+      <button type="submit" class="submit-btn" [disabled]="isLoading()">
+        @if (isLoading()) {
+          <span class="spinner"></span>
+          <span>Cadastrando...</span>
+        } @else {
+          <span>Cadastrar</span>
+        }
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      <p>Já possui uma conta? <a routerLink="/login">Faça login</a></p>
+    </div>
+  </div>
+</div>
