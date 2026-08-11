@@ -1,12 +1,14 @@
 import { Component, inject } from '@angular/core';
-import { NgOptimizedImage } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideLogIn, lucideUserPlus, lucideLogOut, lucideUser, lucideHotel } from '@ng-icons/lucide';
 
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [NgOptimizedImage, RouterLink],
+  imports: [RouterLink, NgIcon],
+  providers: [provideIcons({ lucideLogIn, lucideUserPlus, lucideLogOut, lucideUser, lucideHotel })],
   templateUrl: './navbar.component.html',
   styleUrl: './navbar.component.css'
 })
