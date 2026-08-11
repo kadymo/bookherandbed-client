@@ -4,7 +4,7 @@ import { Hotel } from '../../core/models/hotel.model';
 import { CommonModule } from '@angular/common';
 import { HotelListComponent } from './components/hotel-list/hotel-list.component';
 import { HotelService } from '../../core/services/hotel.service';
-import { Observable, catchError, of, startWith } from 'rxjs';
+import { Observable, catchError, of, startWith, switchMap, map } from 'rxjs';
 
 @Component({
   selector: 'app-home-page',
@@ -15,8 +15,8 @@ import { Observable, catchError, of, startWith } from 'rxjs';
 })
 export class HomePageComponent implements OnInit {
   hotels$: Observable<Hotel[] | null> = of(null);
+  selectedHotel$: Observable<Hotel | null> = of(null);
   error: string | null = null;
-  selectedHotel: Hotel | undefined;
 
   constructor(
     public router: Router,
@@ -26,18 +26,20 @@ export class HomePageComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadHotels();
-    this.route.params.subscribe((params) => {
-      const hotelId = params['id'];
-      if (hotelId) {
-        // NOTE: This part still needs to work with real data
-        // For now, this is kept as is per existing functionality,
-        // but it might need to call hotelService.getHotelById(hotelId)
-        // when full details are needed.
-        this.selectedHotel = undefined; // Placeholder
-      } else {
-        this.selectedHotel = undefined;
-      }
-    });
+    this.selectedHotel$ = this.route.params.pipe(
+      map((params) => params['id']),
+      switchMap((hotelId) => {
+        if (hotelId) {
+          return this.hotelService.getHotelById(hotelId).pipe(
+            catchError(() => {
+              this.error = 'Erro ao carregar detalhes do hotel.';
+              return of(null);
+            }),
+          );
+        }
+        return of(null);
+      }),
+    );
   }
 
   loadHotels() {

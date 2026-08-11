@@ -14,4 +14,8 @@ export class HotelService {
   getHotels(): Observable<Hotel[]> {
     return this.http.get<Hotel[]>(this.apiUrl);
   }
+
+  getHotelById(id: string): Observable<Hotel> {
+    return this.http.get<Hotel>(`${this.apiUrl}/${id}`);
+  }
 }
