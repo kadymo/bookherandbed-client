@@ -1,20 +1,32 @@
 <header class="navbar">
   <div class="container">
 
-    <a class="logo" href="/">
+    <a class="logo" routerLink="/">
       <img
         ngSrc="/logo.png"
         alt="BOOKHER & Bed"
         height="198" width="826"/>
     </a>
 
-    <button
-      class="login-btn"
-      (click)="login()">
-
-      Entrar
-
-    </button>
+    <div class="auth-actions">
+      @if (isAuthenticated()) {
+        <div class="user-info">
+          <span class="user-greeting">Olá, <strong>{{ currentUser()?.username }}</strong></span>
+          <button class="logout-btn" (click)="logout()" type="button">
+            Sair
+          </button>
+        </div>
+      } @else {
+        <div class="guest-nav">
+          <button class="login-btn" (click)="goToLogin()" type="button">
+            Entrar
+          </button>
+          <button class="register-btn" (click)="goToRegister()" type="button">
+            Cadastrar
+          </button>
+        </div>
+      }
+    </div>
 
   </div>
 </header>
