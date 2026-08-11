@@ -15,3 +15,10 @@ export interface JwtPayload {
   iat?: number;
   exp?: number;
 }
+
+export interface RegisterRequest {
+  username: string;
+  email: string;
+  password: string;
+}
+
