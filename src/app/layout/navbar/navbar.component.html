@@ -1,20 +1,35 @@
 <header class="navbar">
-  <div class="container">
+  <div class="container navbar-inner">
 
-    <a class="logo" href="/">
-      <img
-        ngSrc="/logo.png"
-        alt="BOOKHER & Bed"
-        height="198" width="826"/>
+    <a class="logo" routerLink="/">
+      <img src="/bookherandbed-logo.svg" alt="BOOKHER & Bed" class="logo-img" />
     </a>
 
-    <button
-      class="login-btn"
-      (click)="login()">
-
-      Entrar
-
-    </button>
+    <div class="auth-actions">
+      @if (isAuthenticated()) {
+        <div class="user-info">
+          <div class="user-avatar">
+            <ng-icon name="lucideUser"></ng-icon>
+          </div>
+          <span class="user-greeting">Olá, <strong>{{ currentUser()?.username }}</strong></span>
+          <button class="logout-btn" (click)="logout()" type="button" title="Sair">
+            <ng-icon name="lucideLogOut"></ng-icon>
+            <span>Sair</span>
+          </button>
+        </div>
+      } @else {
+        <div class="guest-nav">
+          <button class="login-btn" (click)="goToLogin()" type="button">
+            <ng-icon name="lucideLogIn"></ng-icon>
+            <span>Entrar</span>
+          </button>
+          <button class="register-btn" (click)="goToRegister()" type="button">
+            <ng-icon name="lucideUserPlus"></ng-icon>
+            <span>Cadastrar</span>
+          </button>
+        </div>
+      }
+    </div>
 
   </div>
 </header>

@@ -15,6 +15,8 @@ export interface Hotel {
   state: string;
   country: string;
   location?: LocationPoint;
+  amenities?: string[];
+  images?: string[];
   activePromotions?: Promotion[];
   activeHolidays?: ActiveHoliday[];
 }

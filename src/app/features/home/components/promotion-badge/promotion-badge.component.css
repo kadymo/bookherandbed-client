@@ -2,30 +2,16 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 12px;
-  border-radius: 20px;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
   font-size: 12px;
-  font-weight: 600;
-  color: var(--color-white);
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  font-weight: 500;
+  font-family: var(--font-main);
+  color: var(--color-primary);
+  background: rgba(243, 214, 120, 0.12);
+  border: 1px solid rgba(243, 214, 120, 0.3);
 }
 
-.icon {
+.badge-icon {
   font-size: 14px;
-}
-
-.badge-children {
-  background-color: #4CAF50; /* Green */
-}
-
-.badge-group {
-  background-color: #2196F3; /* Blue */
-}
-
-.badge-holiday {
-  background-color: var(--color-gold);
-}
-
-.badge-default {
-  background-color: var(--color-gray-dark);
 }
