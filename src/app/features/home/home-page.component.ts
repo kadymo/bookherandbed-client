@@ -59,7 +59,7 @@ export class HomePageComponent implements OnInit {
     private fb: FormBuilder,
     private hotelService: HotelService,
     private roomService: RoomService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.initForm();
