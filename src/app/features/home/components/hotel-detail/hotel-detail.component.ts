@@ -1,8 +1,7 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Hotel } from '../../../../core/models/hotel.model';
 import { Room, RoomType } from '../../../../core/models/room.model';
-import { MOCK_ROOMS } from '../../../../core/mocks/hotels.mock';
 import { PromotionBadgeComponent } from '../promotion-badge/promotion-badge.component';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -31,53 +30,25 @@ import {
   templateUrl: './hotel-detail.component.html',
   styleUrl: './hotel-detail.component.css'
 })
-export class HotelDetailComponent implements OnInit {
+export class HotelDetailComponent {
   @Input({ required: true }) hotel!: Hotel;
+  @Input() rooms: Room[] = [];
   @Output() back = new EventEmitter<void>();
 
-  rooms: Room[] = [];
+  get hotelAmenities(): string[] {
+    return this.hotel?.amenities || [];
+  }
 
-  // Default hotel amenities matching wireframe
-  hotelAmenities: string[] = [
-    'Wi-Fi Gratuito',
-    'Beira-Mar',
-    'Bar',
-    'Piscina ao ar livre',
-    'Estacionamento Gratuito'
-  ];
-
-  // Default room amenities matching wireframe
-  defaultRoomAmenities: string[] = [
-    'Ar condicionado',
-    'Frigobar',
-    'Canais a cabo',
-    'Varanda',
-    'Piscina privativa'
-  ];
-
-  ngOnInit(): void {
-    if (this.hotel) {
-      this.rooms = MOCK_ROOMS.filter(r => r.hotelId === this.hotel.id);
-      if (this.rooms.length === 0) {
-        this.rooms = MOCK_ROOMS.slice(0, 2);
-      }
-    }
+  getRoomAmenities(room: Room): string[] {
+    return room.amenities || [];
   }
 
   get hotelImageUrl(): string {
-    if (this.hotel?.name?.includes('Palace') || this.hotel?.name?.includes('Resort')) {
-      return 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&q=80&w=1200';
-    }
-    return 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&q=80&w=1200';
+    return this.hotel?.images?.[0] || '';
   }
 
-  getRoomImageUrl(index: number): string {
-    const images = [
-      'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&q=80&w=600',
-      'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&q=80&w=600',
-      'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&q=80&w=600'
-    ];
-    return images[index % images.length];
+  getRoomImageUrl(room: Room): string {
+    return room?.images?.[0] || '';
   }
 
   formatRoomType(type: RoomType): string {
@@ -101,6 +72,6 @@ export class HotelDetailComponent implements OnInit {
   }
 
   selectRoom(room: Room): void {
-    alert(`Quarto "${room.name}" selecionado com sucesso!`);
+    alert(`Quarto "${room.name}" selecionado.`);
   }
 }

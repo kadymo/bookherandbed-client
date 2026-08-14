@@ -1,12 +1,13 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Hotel } from '../../core/models/hotel.model';
-import { MOCK_HOTELS, MOCK_ROOMS } from '../../core/mocks/hotels.mock';
+import { Room } from '../../core/models/room.model';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { HotelListComponent } from './components/hotel-list/hotel-list.component';
 import { HotelDetailComponent } from './components/hotel-detail/hotel-detail.component';
 import { HotelService } from '../../core/services/hotel.service';
+import { RoomService } from '../../core/services/room.service';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideSearch,
@@ -45,6 +46,7 @@ export class HomePageComponent implements OnInit {
   hotels: Hotel[] = [];
   filteredHotels: Hotel[] = [];
   selectedHotel: Hotel | undefined;
+  selectedHotelRooms = signal<Room[]>([]);
   hasActiveFilter = signal<boolean>(false);
   isLoading = signal<boolean>(true);
   error: string | null = null;
@@ -55,7 +57,8 @@ export class HomePageComponent implements OnInit {
     public router: Router,
     private route: ActivatedRoute,
     private fb: FormBuilder,
-    private hotelService: HotelService
+    private hotelService: HotelService,
+    private roomService: RoomService
   ) {}
 
   ngOnInit(): void {
@@ -65,17 +68,27 @@ export class HomePageComponent implements OnInit {
     this.route.params.subscribe((params) => {
       const hotelId = params['id'];
       if (hotelId) {
-        if (this.hotels.length > 0) {
-          this.selectedHotel = this.hotels.find((h) => h.id === hotelId);
-        } else {
-          this.hotelService.getHotelById(hotelId).pipe(
-            catchError(() => of(MOCK_HOTELS.find((h) => h.id === hotelId)))
-          ).subscribe((h) => {
-            this.selectedHotel = h;
-          });
-        }
+        this.hotelService.getHotelById(hotelId).pipe(
+          catchError((err) => {
+            this.error = 'Erro ao carregar o hotel selecionado.';
+            console.error(err);
+            return of(undefined);
+          })
+        ).subscribe((h) => {
+          this.selectedHotel = h;
+        });
+
+        this.roomService.getRoomsByHotelId(hotelId).pipe(
+          catchError((err) => {
+            console.error('Erro ao carregar quartos do hotel:', err);
+            return of([]);
+          })
+        ).subscribe((rooms) => {
+          this.selectedHotelRooms.set(rooms);
+        });
       } else {
         this.selectedHotel = undefined;
+        this.selectedHotelRooms.set([]);
       }
     });
   }
@@ -94,58 +107,32 @@ export class HomePageComponent implements OnInit {
   loadHotels() {
     this.isLoading.set(true);
     this.hotelService.getHotels().pipe(
-      catchError(() => {
-        // Fallback to mock data if server endpoint is unavailable
-        return of(MOCK_HOTELS);
+      catchError((err) => {
+        this.error = 'Erro ao carregar lista de hotéis da API.';
+        console.error(err);
+        return of([]);
       })
     ).subscribe((data) => {
-      this.hotels = data && data.length > 0 ? data : MOCK_HOTELS;
+      this.hotels = data || [];
       this.filteredHotels = [...this.hotels];
       this.isLoading.set(false);
-
-      // Re-check route selection if route parameters were loaded first
-      const hotelId = this.route.snapshot.params['id'];
-      if (hotelId) {
-        this.selectedHotel = this.hotels.find((h) => h.id === hotelId);
-      }
     });
   }
 
   onSearch(): void {
-    const { query, adults, children, maxPrice } = this.filterForm.value;
-
+    const { query } = this.filterForm.value;
     const queryClean = (query || '').toLowerCase().trim();
-    const minAdults = adults ? parseInt(adults, 10) : 0;
-    const minChildren = children ? parseInt(children, 10) : 0;
-    const priceCap = maxPrice ? parseFloat(maxPrice) : null;
 
-    const isActive = !!(queryClean || minAdults || minChildren || priceCap || this.filterForm.value.checkIn || this.filterForm.value.checkOut);
+    const isActive = !!(queryClean || this.filterForm.value.adults || this.filterForm.value.children || this.filterForm.value.maxPrice || this.filterForm.value.checkIn || this.filterForm.value.checkOut);
     this.hasActiveFilter.set(isActive);
 
     this.filteredHotels = this.hotels.filter((hotel) => {
-      // 1. Search Query filter (Only Hotel Name)
       if (queryClean) {
         const nameMatch = hotel.name.toLowerCase().includes(queryClean);
         if (!nameMatch) {
           return false;
         }
       }
-
-      // 2. Hotel Rooms Capacity & Price matching
-      const hotelRooms = MOCK_ROOMS.filter((r) => r.hotelId === hotel.id);
-      if (hotelRooms.length > 0) {
-        const matchesRoomRequirements = hotelRooms.some((room) => {
-          const adultOk = room.adultCapacity >= minAdults;
-          const childOk = room.childcapacity >= minChildren;
-          const priceOk = priceCap === null || room.pricePerNight <= priceCap;
-          return adultOk && childOk && priceOk;
-        });
-
-        if (!matchesRoomRequirements) {
-          return false;
-        }
-      }
-
       return true;
     });
   }

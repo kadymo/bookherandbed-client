@@ -15,6 +15,8 @@ export interface Room {
   adultCapacity: number;
   childcapacity: number;
   pricePerNight: number;
+  amenities?: string[];
+  images?: string[];
   createdAt?: string;
   updatedAt?: string;
 }

@@ -1,7 +1,7 @@
 <div class="card" (click)="onSelect()">
-  <div class="card-image">
+  <div class="card-image" *ngIf="hotel.images?.[0]">
     <img
-      [src]="defaultImageUrl"
+      [src]="hotel.images![0]"
       [alt]="hotel.name"
       loading="lazy" />
   </div>

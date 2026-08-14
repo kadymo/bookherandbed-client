@@ -6,9 +6,8 @@
     </button>
   </div>
 
-  <!-- Top Overview Card matching Excalidraw Wireframe Top Box -->
   <section class="wireframe-card hotel-overview-card">
-    <div class="hotel-image-col">
+    <div class="hotel-image-col" *ngIf="hotelImageUrl">
       <img [src]="hotelImageUrl" [alt]="hotel.name" class="hotel-main-img" />
     </div>
 
@@ -22,79 +21,76 @@
       </div>
 
       @if (hotel.activePromotions?.length) {
-        <div class="meta-row promotions-row">
-          <ng-icon name="lucideTag" class="meta-icon"></ng-icon>
-          <span class="meta-label">Promoções ativas:</span>
-          <div class="promotions-list">
-            @for (promo of hotel.activePromotions; track promo.id) {
-              <app-promotion-badge [promotion]="promo"></app-promotion-badge>
-            }
-          </div>
+      <div class="meta-row promotions-row">
+        <ng-icon name="lucideTag" class="meta-icon"></ng-icon>
+        <span class="meta-label">Promoções ativas:</span>
+        <div class="promotions-list">
+          @for (promo of hotel.activePromotions; track promo.id) {
+          <app-promotion-badge [promotion]="promo"></app-promotion-badge>
+          }
         </div>
+      </div>
       }
 
-      <!-- Dashed box for Hotel Amenities matching Excalidraw wireframe -->
-      <div class="dashed-amenities-container">
+      <div class="dashed-amenities-container" *ngIf="hotelAmenities.length > 0">
         <div class="amenities-grid">
           @for (amenity of hotelAmenities; track amenity) {
-            <div class="amenity-item">
-              <span class="checkbox-icon">
-                <ng-icon name="lucideCheck"></ng-icon>
-              </span>
-              <span class="amenity-name">{{ amenity }}</span>
-            </div>
+          <div class="amenity-item">
+            <span class="checkbox-icon">
+              <ng-icon name="lucideCheck"></ng-icon>
+            </span>
+            <span class="amenity-name">{{ amenity }}</span>
+          </div>
           }
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Rooms List matching Excalidraw Wireframe Bottom Room Cards -->
-  <section class="rooms-section">
-    @for (room of rooms; track room.id; let i = $index) {
-      <div class="wireframe-card room-card">
-        <div class="room-image-col">
-          <img [src]="getRoomImageUrl(i)" [alt]="room.name" class="room-thumb-img" />
+  <section class="rooms-section" *ngIf="rooms.length > 0">
+    @for (room of rooms; track room.id) {
+    <div class="wireframe-card room-card">
+      <div class="room-image-col" *ngIf="getRoomImageUrl(room)">
+        <img [src]="getRoomImageUrl(room)" [alt]="room.name" class="room-thumb-img" />
+      </div>
+
+      <div class="room-info-col">
+        <div class="room-type-row">
+          <ng-icon name="lucideStar" class="room-type-icon"></ng-icon>
+          <span class="room-type-text">Tipo: {{ formatRoomType(room.type) }}</span>
         </div>
 
-        <div class="room-info-col">
-          <div class="room-type-row">
-            <ng-icon name="lucideStar" class="room-type-icon"></ng-icon>
-            <span class="room-type-text">Tipo: {{ formatRoomType(room.type) }}</span>
-          </div>
+        <div class="room-guests-row">
+          <ng-icon name="lucideUsers" class="guests-icon"></ng-icon>
+          <span class="guests-text">{{ room.adultCapacity }} adultos</span>
+          <ng-icon name="lucideUsers" class="guests-icon margin-left"></ng-icon>
+          <span class="guests-text">{{ room.childcapacity }} crianças</span>
+        </div>
 
-          <div class="room-guests-row">
-            <ng-icon name="lucideUsers" class="guests-icon"></ng-icon>
-            <span class="guests-text">{{ room.adultCapacity }} adultos</span>
-            <ng-icon name="lucideUsers" class="guests-icon margin-left"></ng-icon>
-            <span class="guests-text">{{ room.childcapacity }} crianças</span>
-          </div>
-
-          <!-- Dashed box for Room Amenities matching Excalidraw wireframe -->
-          <div class="dashed-amenities-container room-dashed-box">
-            <div class="amenities-grid room-amenities-grid">
-              @for (amenity of defaultRoomAmenities; track amenity) {
-                <div class="amenity-item">
-                  <span class="checkbox-icon">
-                    <ng-icon name="lucideCheck"></ng-icon>
-                  </span>
-                  <span class="amenity-name">{{ amenity }}</span>
-                </div>
-              }
+        <div class="dashed-amenities-container room-dashed-box" *ngIf="getRoomAmenities(room).length > 0">
+          <div class="amenities-grid room-amenities-grid">
+            @for (amenity of getRoomAmenities(room); track amenity) {
+            <div class="amenity-item">
+              <span class="checkbox-icon">
+                <ng-icon name="lucideCheck"></ng-icon>
+              </span>
+              <span class="amenity-name">{{ amenity }}</span>
             </div>
-          </div>
-        </div>
-
-        <div class="room-price-col">
-          <div class="price-box-content">
-            <div class="price-value">R$ {{ room.pricePerNight | number:'1.2-2' }}</div>
-            <div class="price-subtitle">valor da diária</div>
-            <button class="select-room-btn" (click)="selectRoom(room)">
-              Selecionar Quarto
-            </button>
+            }
           </div>
         </div>
       </div>
+
+      <div class="room-price-col">
+        <div class="price-box-content">
+          <div class="price-value">R$ {{ room.pricePerNight | number:'1.2-2' }}</div>
+          <div class="price-subtitle">valor da diária</div>
+          <button class="select-room-btn" (click)="selectRoom(room)">
+            Selecionar Quarto
+          </button>
+        </div>
+      </div>
+    </div>
     }
   </section>
 </div>
