@@ -6,6 +6,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { HotelListComponent } from './components/hotel-list/hotel-list.component';
 import { HotelDetailComponent } from './components/hotel-detail/hotel-detail.component';
+import { HotelService } from '../../core/services/hotel.service';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideSearch,
@@ -18,6 +19,7 @@ import {
   lucideSlidersHorizontal,
   lucideDollarSign
 } from '@ng-icons/lucide';
+import { catchError, of } from 'rxjs';
 
 @Component({
   selector: 'app-home-page',
@@ -37,30 +39,41 @@ import {
     })
   ],
   templateUrl: './home-page.component.html',
-  styleUrl: './home-page.component.css'
+  styleUrl: './home-page.component.css',
 })
 export class HomePageComponent implements OnInit {
   hotels: Hotel[] = [];
   filteredHotels: Hotel[] = [];
   selectedHotel: Hotel | undefined;
   hasActiveFilter = signal<boolean>(false);
+  isLoading = signal<boolean>(true);
+  error: string | null = null;
 
   filterForm!: FormGroup;
 
   constructor(
     public router: Router,
     private route: ActivatedRoute,
-    private fb: FormBuilder
+    private fb: FormBuilder,
+    private hotelService: HotelService
   ) {}
 
   ngOnInit(): void {
     this.initForm();
     this.loadHotels();
 
-    this.route.params.subscribe(params => {
+    this.route.params.subscribe((params) => {
       const hotelId = params['id'];
       if (hotelId) {
-        this.selectedHotel = this.hotels.find(h => h.id === hotelId);
+        if (this.hotels.length > 0) {
+          this.selectedHotel = this.hotels.find((h) => h.id === hotelId);
+        } else {
+          this.hotelService.getHotelById(hotelId).pipe(
+            catchError(() => of(MOCK_HOTELS.find((h) => h.id === hotelId)))
+          ).subscribe((h) => {
+            this.selectedHotel = h;
+          });
+        }
       } else {
         this.selectedHotel = undefined;
       }
@@ -79,8 +92,23 @@ export class HomePageComponent implements OnInit {
   }
 
   loadHotels() {
-    this.hotels = MOCK_HOTELS;
-    this.filteredHotels = [...this.hotels];
+    this.isLoading.set(true);
+    this.hotelService.getHotels().pipe(
+      catchError(() => {
+        // Fallback to mock data if server endpoint is unavailable
+        return of(MOCK_HOTELS);
+      })
+    ).subscribe((data) => {
+      this.hotels = data && data.length > 0 ? data : MOCK_HOTELS;
+      this.filteredHotels = [...this.hotels];
+      this.isLoading.set(false);
+
+      // Re-check route selection if route parameters were loaded first
+      const hotelId = this.route.snapshot.params['id'];
+      if (hotelId) {
+        this.selectedHotel = this.hotels.find((h) => h.id === hotelId);
+      }
+    });
   }
 
   onSearch(): void {
@@ -94,7 +122,7 @@ export class HomePageComponent implements OnInit {
     const isActive = !!(queryClean || minAdults || minChildren || priceCap || this.filterForm.value.checkIn || this.filterForm.value.checkOut);
     this.hasActiveFilter.set(isActive);
 
-    this.filteredHotels = this.hotels.filter(hotel => {
+    this.filteredHotels = this.hotels.filter((hotel) => {
       // 1. Search Query filter (Only Hotel Name)
       if (queryClean) {
         const nameMatch = hotel.name.toLowerCase().includes(queryClean);
@@ -104,9 +132,9 @@ export class HomePageComponent implements OnInit {
       }
 
       // 2. Hotel Rooms Capacity & Price matching
-      const hotelRooms = MOCK_ROOMS.filter(r => r.hotelId === hotel.id);
+      const hotelRooms = MOCK_ROOMS.filter((r) => r.hotelId === hotel.id);
       if (hotelRooms.length > 0) {
-        const matchesRoomRequirements = hotelRooms.some(room => {
+        const matchesRoomRequirements = hotelRooms.some((room) => {
           const adultOk = room.adultCapacity >= minAdults;
           const childOk = room.childcapacity >= minChildren;
           const priceOk = priceCap === null || room.pricePerNight <= priceCap;
