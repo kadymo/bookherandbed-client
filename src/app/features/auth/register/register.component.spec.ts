@@ -1,12 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { RegisterComponent } from './register.component';
+import { API_URL } from '../../../core/constants/api.constants';
 
 describe('RegisterComponent', () => {
   let component: RegisterComponent;
   let fixture: ComponentFixture<RegisterComponent>;
+  let httpMock: HttpTestingController;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -18,9 +20,17 @@ describe('RegisterComponent', () => {
       ]
     }).compileComponents();
 
+    httpMock = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(RegisterComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+
+    const profileReqs = httpMock.match(`${API_URL}/auth/profile`);
+    profileReqs.forEach((req) => req.flush(null));
+  });
+
+  afterEach(() => {
+    httpMock.verify();
   });
 
   it('should create', () => {

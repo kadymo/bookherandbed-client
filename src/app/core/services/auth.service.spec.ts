@@ -32,6 +32,10 @@ describe('AuthService', () => {
 
     service = TestBed.inject(AuthService);
     httpMock = TestBed.inject(HttpTestingController);
+
+    // Flush initial restoreSession profile request triggered by constructor
+    const profileReqs = httpMock.match(`${API_URL}/auth/profile`);
+    profileReqs.forEach((req) => req.flush(null));
   });
 
   afterEach(() => {
