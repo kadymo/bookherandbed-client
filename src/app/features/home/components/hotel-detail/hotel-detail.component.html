@@ -6,6 +6,7 @@
     </button>
   </div>
 
+  <!-- Hotel Overview Card -->
   <section class="wireframe-card hotel-overview-card">
     <div class="hotel-image-col" *ngIf="hotelImageUrl">
       <img [src]="hotelImageUrl" [alt]="hotel.name" class="hotel-main-img" />
@@ -47,14 +48,124 @@
     </div>
   </section>
 
-  <section class="rooms-section" *ngIf="rooms.length > 0">
-    @for (room of rooms; track room.id) {
-    <div class="wireframe-card room-card">
+  <!-- Room Filter Card Section -->
+  <section id="room-filter-section" class="wireframe-card room-filter-card">
+    <div class="filter-header">
+      <div class="filter-title-group">
+        <ng-icon name="lucideFilter" class="filter-header-icon"></ng-icon>
+        <h2>Filtrar quartos e calcular diárias</h2>
+      </div>
+      <p class="filter-subtitle">
+        Informe o período de estada e número de hóspedes. Clique em <strong>"Aplicar filtros"</strong> para visualizar os valores totais e liberar a seleção.
+      </p>
+    </div>
+
+    <div class="room-filter-form">
+      <div class="filter-field">
+        <label for="roomCheckIn">Check-in</label>
+        <div class="input-with-icon">
+          <ng-icon name="lucideCalendar" class="field-icon"></ng-icon>
+          <input
+            id="roomCheckIn"
+            type="date"
+            [(ngModel)]="filterCheckIn"
+            placeholder="Data de entrada"
+          />
+        </div>
+      </div>
+
+      <div class="filter-field">
+        <label for="roomCheckOut">Check-out</label>
+        <div class="input-with-icon">
+          <ng-icon name="lucideCalendar" class="field-icon"></ng-icon>
+          <input
+            id="roomCheckOut"
+            type="date"
+            [(ngModel)]="filterCheckOut"
+            placeholder="Data de saída"
+          />
+        </div>
+      </div>
+
+      <div class="filter-field">
+        <label for="roomAdults">Adultos</label>
+        <div class="input-with-icon">
+          <ng-icon name="lucideUser" class="field-icon"></ng-icon>
+          <select id="roomAdults" [(ngModel)]="filterAdults">
+            <option [ngValue]="1">1 Adulto</option>
+            <option [ngValue]="2">2 Adultos</option>
+            <option [ngValue]="3">3 Adultos</option>
+            <option [ngValue]="4">4+ Adultos</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-field">
+        <label for="roomChildren">Crianças</label>
+        <div class="input-with-icon">
+          <ng-icon name="lucideUsers" class="field-icon"></ng-icon>
+          <select id="roomChildren" [(ngModel)]="filterChildren">
+            <option [ngValue]="0">Nenhuma</option>
+            <option [ngValue]="1">1 Criança</option>
+            <option [ngValue]="2">2 Crianças</option>
+            <option [ngValue]="3">3+ Crianças</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-actions">
+        <button type="button" class="apply-filter-btn" (click)="applyRoomFilter()">
+          <ng-icon name="lucideCheck"></ng-icon>
+          <span>Aplicar filtros</span>
+        </button>
+
+        <button
+          type="button"
+          class="clear-filter-btn"
+          *ngIf="isFilterApplied"
+          (click)="clearRoomFilter()"
+        >
+          <ng-icon name="lucideX"></ng-icon>
+          <span>Limpar</span>
+        </button>
+      </div>
+    </div>
+
+    @if (filterErrorMessage) {
+    <div class="filter-error-alert">
+      <ng-icon name="lucideInfo" class="error-icon"></ng-icon>
+      <span>{{ filterErrorMessage }}</span>
+    </div>
+    }
+
+    @if (isFilterApplied) {
+    <div class="applied-filter-summary">
+      <span class="summary-badge">
+        <ng-icon name="lucideCalendar"></ng-icon>
+        {{ appliedCheckIn | date:'dd/MM/yyyy' }} até {{ appliedCheckOut | date:'dd/MM/yyyy' }}
+        ({{ appliedNights }} {{ appliedNights === 1 ? 'diária' : 'diárias' }})
+      </span>
+      <span class="summary-badge">
+        <ng-icon name="lucideUser"></ng-icon>
+        {{ appliedAdults }} adulto(s), {{ appliedChildren }} criança(s)
+      </span>
+    </div>
+    }
+  </section>
+
+  <!-- Rooms List Section -->
+  <section class="rooms-section" *ngIf="displayedRooms.length > 0">
+    <h2 class="section-title">Quartos disponíveis</h2>
+
+    @for (room of displayedRooms; track room.id) {
+    <div class="wireframe-card room-card" [class.selected-card]="isRoomSelected(room)">
       <div class="room-image-col" *ngIf="getRoomImageUrl(room)">
         <img [src]="getRoomImageUrl(room)" [alt]="room.name" class="room-thumb-img" />
       </div>
 
       <div class="room-info-col">
+        <h3 class="room-name">{{ room.name }}</h3>
+
         <div class="room-type-row">
           <ng-icon name="lucideStar" class="room-type-icon"></ng-icon>
           <span class="room-type-text">Tipo: {{ formatRoomType(room.type) }}</span>
@@ -83,14 +194,109 @@
 
       <div class="room-price-col">
         <div class="price-box-content">
-          <div class="price-value">R$ {{ room.pricePerNight | number:'1.2-2' }}</div>
-          <div class="price-subtitle">valor da diária</div>
-          <button class="select-room-btn" (click)="selectRoom(room)">
-            Selecionar Quarto
-          </button>
+          <!-- Price display BEFORE applying filter -->
+          <ng-container *ngIf="!isFilterApplied">
+            <div class="price-value">R$ {{ room.pricePerNight | number:'1.2-2' }}</div>
+            <div class="price-subtitle">valor da diária</div>
+            <button type="button" class="action-room-btn view-prices-btn" (click)="toggleSelectRoom(room)">
+              <ng-icon name="lucideInfo"></ng-icon>
+              <span>Ver preços</span>
+            </button>
+          </ng-container>
+
+          <!-- Price display AFTER applying filter -->
+          <ng-container *ngIf="isFilterApplied">
+            <div class="price-value highlight-total">
+              R$ {{ calculateRoomTotalPrice(room) | number:'1.2-2' }}
+            </div>
+            <div class="price-subtitle">
+              total para {{ appliedNights }} {{ appliedNights === 1 ? 'diária' : 'diárias' }}
+              <br />
+              <small>(R$ {{ room.pricePerNight | number:'1.2-2' }} / noite)</small>
+            </div>
+            <button
+              type="button"
+              class="action-room-btn select-room-btn"
+              [class.selected]="isRoomSelected(room)"
+              (click)="toggleSelectRoom(room)"
+            >
+              <ng-icon [name]="isRoomSelected(room) ? 'lucideCheck' : 'lucideShoppingBag'"></ng-icon>
+              <span>{{ isRoomSelected(room) ? 'Quarto Selecionado' : 'Selecionar Quarto' }}</span>
+            </button>
+          </ng-container>
         </div>
       </div>
     </div>
     }
   </section>
-</div>
+
+  <!-- Modal Notice: Must apply filters first -->
+  @if (showNoticeModal) {
+  <div class="modal-overlay" (click)="closeNoticeModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <button type="button" class="modal-close-btn" (click)="closeNoticeModal()">
+        <ng-icon name="lucideX"></ng-icon>
+      </button>
+
+      <div class="modal-header">
+        <div class="modal-icon-badge">
+          <ng-icon name="lucideInfo"></ng-icon>
+        </div>
+        <h3>Preencha os filtros para ver preços</h3>
+      </div>
+
+      <div class="modal-body">
+        <p>
+          Para visualizar o valor total da estada e selecionar seu quarto, você precisa preencher as datas de <strong>Check-in</strong>, <strong>Check-out</strong> e a quantidade de hóspedes, e em seguida clicar no botão <strong>"Aplicar filtros"</strong>.
+        </p>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" (click)="closeNoticeModal()">
+          Entendi
+        </button>
+        <button type="button" class="btn-primary" (click)="focusFilterSection()">
+          Ir para os Filtros
+        </button>
+      </div>
+    </div>
+  </div>
+  }
+
+  <!-- Sticky Bottom Drawer / Selection Bar -->
+  @if (isFilterApplied && selectedRooms.length > 0) {
+  <div class="sticky-bottom-bar">
+    <div class="bottom-bar-container">
+      <div class="bottom-bar-info">
+        <div class="selection-badge">
+          <ng-icon name="lucideShoppingBag"></ng-icon>
+          <span>{{ selectedRooms.length }} {{ selectedRooms.length === 1 ? 'quarto selecionado' : 'quartos selecionados' }}</span>
+        </div>
+
+        <div class="booking-summary-pills">
+          <span class="pill">
+            <ng-icon name="lucideCalendar"></ng-icon>
+            {{ appliedCheckIn | date:'dd/MM/yyyy' }} a {{ appliedCheckOut | date:'dd/MM/yyyy' }} ({{ appliedNights }} {{ appliedNights === 1 ? 'diária' : 'diárias' }})
+          </span>
+          <span class="pill">
+            <ng-icon name="lucideUser"></ng-icon>
+            {{ appliedAdults }} adulto(s), {{ appliedChildren }} criança(s)
+          </span>
+        </div>
+      </div>
+
+      <div class="bottom-bar-actions">
+        <div class="total-price-display">
+          <span class="total-label">Total a pagar</span>
+          <span class="total-amount">R$ {{ totalStayPrice | number:'1.2-2' }}</span>
+        </div>
+
+        <button type="button" class="reserve-now-btn" (click)="proceedToCheckout()">
+          <span>Reservar</span>
+          <ng-icon name="lucideArrowLeft" class="btn-arrow-icon"></ng-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+  }
+</div>
