@@ -13,14 +13,21 @@ export interface BookingDetails {
   totalPrice: number;
 }
 
+const STORAGE_KEY = 'booking_draft';
+
 @Injectable({
   providedIn: 'root'
 })
 export class BookingStateService {
-  private bookingDetails = signal<BookingDetails | null>(null);
+  private bookingDetails = signal<BookingDetails | null>(this.loadFromStorage());
 
   setBookingDetails(details: BookingDetails): void {
     this.bookingDetails.set(details);
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(details));
+    } catch (e) {
+      console.error('Error saving booking state to sessionStorage', e);
+    }
   }
 
   getBookingDetails(): BookingDetails | null {
@@ -29,5 +36,19 @@ export class BookingStateService {
 
   clearBookingDetails(): void {
     this.bookingDetails.set(null);
+    try {
+      sessionStorage.removeItem(STORAGE_KEY);
+    } catch (e) {
+      console.error('Error removing booking state from sessionStorage', e);
+    }
+  }
+
+  private loadFromStorage(): BookingDetails | null {
+    try {
+      const stored = sessionStorage.getItem(STORAGE_KEY);
+      return stored ? JSON.parse(stored) : null;
+    } catch (e) {
+      return null;
+    }
   }
 }

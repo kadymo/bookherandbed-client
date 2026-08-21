@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, inject } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -45,7 +45,7 @@ import {
   templateUrl: './hotel-detail.component.html',
   styleUrl: './hotel-detail.component.css'
 })
-export class HotelDetailComponent {
+export class HotelDetailComponent implements OnInit, OnChanges {
   @Input({ required: true }) hotel!: Hotel;
   @Input() rooms: Room[] = [];
   @Output() back = new EventEmitter<void>();
@@ -73,6 +73,44 @@ export class HotelDetailComponent {
   // Modal
   showNoticeModal: boolean = false;
   filterErrorMessage: string | null = null;
+
+  ngOnInit(): void {
+    this.restoreStateIfAvailable();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['hotel'] || changes['rooms']) {
+      this.restoreStateIfAvailable();
+    }
+  }
+
+  private restoreStateIfAvailable(): void {
+    const details = this.bookingStateService.getBookingDetails();
+    if (details && details.hotel?.id === this.hotel?.id) {
+      this.filterCheckIn = details.checkIn || '';
+      this.filterCheckOut = details.checkOut || '';
+      this.filterAdults = details.adults || 1;
+      this.filterChildren = details.children || 0;
+
+      this.appliedCheckIn = details.checkIn || '';
+      this.appliedCheckOut = details.checkOut || '';
+      this.appliedAdults = details.adults || 1;
+      this.appliedChildren = details.children || 0;
+      this.appliedNights = details.nights || 0;
+      this.isFilterApplied = true;
+
+      if (details.selectedRooms && details.selectedRooms.length > 0) {
+        if (this.rooms && this.rooms.length > 0) {
+          const matched = this.rooms.filter((room) =>
+            details.selectedRooms.some((r) => r.id === room.id)
+          );
+          this.selectedRooms = matched.length > 0 ? matched : [...details.selectedRooms];
+        } else {
+          this.selectedRooms = [...details.selectedRooms];
+        }
+      }
+    }
+  }
 
   get hotelAmenities(): string[] {
     return this.hotel?.amenities || [];
@@ -145,6 +183,7 @@ export class HotelDetailComponent {
     this.appliedNights = 0;
     this.selectedRooms = [];
     this.filterErrorMessage = null;
+    this.bookingStateService.clearBookingDetails();
   }
 
   get displayedRooms(): Room[] {
@@ -188,6 +227,21 @@ export class HotelDetailComponent {
       this.selectedRooms.splice(index, 1);
     } else {
       this.selectedRooms.push(room);
+    }
+
+    if (this.selectedRooms.length > 0) {
+      this.bookingStateService.setBookingDetails({
+        hotel: this.hotel,
+        selectedRooms: this.selectedRooms,
+        checkIn: this.appliedCheckIn,
+        checkOut: this.appliedCheckOut,
+        adults: this.appliedAdults,
+        children: this.appliedChildren,
+        nights: this.appliedNights,
+        totalPrice: this.totalStayPrice
+      });
+    } else {
+      this.bookingStateService.clearBookingDetails();
     }
   }
 
