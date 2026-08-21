@@ -1,6 +1,6 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { Hotel } from '../../core/models/hotel.model';
+import { FilterHotelParams, Hotel } from '../../core/models/hotel.model';
 import { Room } from '../../core/models/room.model';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -104,9 +104,9 @@ export class HomePageComponent implements OnInit {
     });
   }
 
-  loadHotels() {
+  loadHotels(filters?: FilterHotelParams) {
     this.isLoading.set(true);
-    this.hotelService.getHotels().pipe(
+    this.hotelService.getHotels(filters).pipe(
       catchError((err) => {
         this.error = 'Erro ao carregar lista de hotéis da API.';
         console.error(err);
@@ -120,21 +120,36 @@ export class HomePageComponent implements OnInit {
   }
 
   onSearch(): void {
-    const { query } = this.filterForm.value;
-    const queryClean = (query || '').toLowerCase().trim();
+    const { query, checkIn, checkOut, adults, children, maxPrice } = this.filterForm.value;
+    const queryClean = (query || '').trim();
 
-    const isActive = !!(queryClean || this.filterForm.value.adults || this.filterForm.value.children || this.filterForm.value.maxPrice || this.filterForm.value.checkIn || this.filterForm.value.checkOut);
+    const adultCount = adults ? parseInt(adults, 10) : 0;
+    const childCount = children ? parseInt(children, 10) : 0;
+    const totalGuests = adultCount + childCount;
+
+    const isActive = !!(queryClean || adults || children || maxPrice || checkIn || checkOut);
     this.hasActiveFilter.set(isActive);
 
-    this.filteredHotels = this.hotels.filter((hotel) => {
-      if (queryClean) {
-        const nameMatch = hotel.name.toLowerCase().includes(queryClean);
-        if (!nameMatch) {
-          return false;
-        }
+    const params: FilterHotelParams = {};
+
+    if (queryClean) {
+      params.name = queryClean;
+    }
+    if (checkIn && checkOut) {
+      params.checkIn = checkIn;
+      params.checkOut = checkOut;
+    }
+    if (totalGuests > 0) {
+      params.guests = totalGuests;
+    }
+    if (maxPrice !== null && maxPrice !== undefined && maxPrice !== '') {
+      const parsedMaxPrice = Number(maxPrice);
+      if (!isNaN(parsedMaxPrice) && parsedMaxPrice > 0) {
+        params.maxPrice = parsedMaxPrice;
       }
-      return true;
-    });
+    }
+
+    this.loadHotels(params);
   }
 
   clearFilters(): void {
@@ -147,7 +162,7 @@ export class HomePageComponent implements OnInit {
       maxPrice: ''
     });
     this.hasActiveFilter.set(false);
-    this.filteredHotels = [...this.hotels];
+    this.loadHotels();
   }
 
   onHotelSelected(hotel: Hotel) {

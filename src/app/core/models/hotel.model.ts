@@ -29,4 +29,5 @@ export interface FilterHotelParams {
   city?: string;
   country?: string;
   guests?: number;
+  name?: string;
 }

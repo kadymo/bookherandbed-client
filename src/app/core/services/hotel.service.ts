@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Hotel } from '../models/hotel.model';
+import { FilterHotelParams, Hotel } from '../models/hotel.model';
 
 @Injectable({
   providedIn: 'root',
@@ -11,8 +11,17 @@ export class HotelService {
 
   constructor(private http: HttpClient) {}
 
-  getHotels(): Observable<Hotel[]> {
-    return this.http.get<Hotel[]>(this.apiUrl);
+  getHotels(params?: FilterHotelParams): Observable<Hotel[]> {
+    let httpParams = new HttpParams();
+    if (params) {
+      Object.keys(params).forEach((key) => {
+        const val = params[key as keyof FilterHotelParams];
+        if (val !== undefined && val !== null && val !== '') {
+          httpParams = httpParams.set(key, val.toString());
+        }
+      });
+    }
+    return this.http.get<Hotel[]>(this.apiUrl, { params: httpParams });
   }
 
   getHotelById(id: string): Observable<Hotel> {
