@@ -46,8 +46,8 @@ export class BookingStateService {
   private loadFromStorage(): BookingDetails | null {
     try {
       const stored = sessionStorage.getItem(STORAGE_KEY);
-      return stored ? JSON.parse(stored) : null;
-    } catch (e) {
+      return stored ? (JSON.parse(stored) as BookingDetails) : null;
+    } catch {
       return null;
     }
   }
