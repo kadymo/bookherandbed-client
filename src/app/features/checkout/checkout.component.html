@@ -1,0 +1,185 @@
+<div class="checkout-container">
+  <div class="top-nav">
+    <button class="back-btn" (click)="onBack()">
+      <ng-icon name="lucideArrowLeft"></ng-icon>
+      <span>Voltar para os detalhes do hotel</span>
+    </button>
+  </div>
+
+  <div *ngIf="!bookingDetails" class="empty-state-card">
+    <ng-icon name="lucideHotel" class="empty-icon"></ng-icon>
+    <h2>Nenhuma reserva em andamento</h2>
+    <p>Por favor, selecione um hotel e aplique o filtro de quartos antes de prosseguir para o checkout.</p>
+    <button class="btn-primary" (click)="onBack()">Ir para a lista de hotéis</button>
+  </div>
+
+  <div *ngIf="bookingDetails && !isConfirmed" class="checkout-grid">
+    <!-- Left Column: Guest info & Payment Form -->
+    <div class="form-column">
+      <h1 class="page-title">Finalizar Reserva</h1>
+
+      <form [formGroup]="checkoutForm" (ngSubmit)="onSubmit()" class="checkout-form">
+        <section class="checkout-section">
+          <h2>1. Dados do Hóspede Principal</h2>
+
+          <div class="form-group">
+            <label for="fullName">Nome Completo</label>
+            <input
+              id="fullName"
+              type="text"
+              formControlName="fullName"
+              placeholder="Ex: João da Silva"
+              [class.is-invalid]="checkoutForm.get('fullName')?.invalid && checkoutForm.get('fullName')?.touched"
+            />
+            <span *ngIf="checkoutForm.get('fullName')?.invalid && checkoutForm.get('fullName')?.touched" class="error-msg">
+              Informe seu nome completo.
+            </span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="email">E-mail de Confirmação</label>
+              <input
+                id="email"
+                type="email"
+                formControlName="email"
+                placeholder="seuemail@exemplo.com"
+                [class.is-invalid]="checkoutForm.get('email')?.invalid && checkoutForm.get('email')?.touched"
+              />
+              <span *ngIf="checkoutForm.get('email')?.invalid && checkoutForm.get('email')?.touched" class="error-msg">
+                E-mail inválido.
+              </span>
+            </div>
+
+            <div class="form-group">
+              <label for="phone">Telefone / WhatsApp</label>
+              <input
+                id="phone"
+                type="tel"
+                formControlName="phone"
+                placeholder="(11) 99999-9999"
+                [class.is-invalid]="checkoutForm.get('phone')?.invalid && checkoutForm.get('phone')?.touched"
+              />
+              <span *ngIf="checkoutForm.get('phone')?.invalid && checkoutForm.get('phone')?.touched" class="error-msg">
+                Telefone obrigatório.
+              </span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="cpf">CPF ou Passaporte</label>
+            <input
+              id="cpf"
+              type="text"
+              formControlName="cpf"
+              placeholder="000.000.000-00"
+              [class.is-invalid]="checkoutForm.get('cpf')?.invalid && checkoutForm.get('cpf')?.touched"
+            />
+            <span *ngIf="checkoutForm.get('cpf')?.invalid && checkoutForm.get('cpf')?.touched" class="error-msg">
+              CPF obrigatório.
+            </span>
+          </div>
+        </section>
+
+        <section class="checkout-section">
+          <h2>2. Forma de Pagamento</h2>
+
+          <div class="payment-methods">
+            <label class="payment-option">
+              <input type="radio" formControlName="paymentMethod" value="credit_card" />
+              <div class="option-content">
+                <ng-icon name="lucideCreditCard" class="option-icon"></ng-icon>
+                <span>Cartão de Crédito</span>
+              </div>
+            </label>
+
+            <label class="payment-option">
+              <input type="radio" formControlName="paymentMethod" value="pix" />
+              <div class="option-content">
+                <ng-icon name="lucideShieldCheck" class="option-icon"></ng-icon>
+                <span>PIX (Aprovação Instantânea)</span>
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <button type="submit" class="submit-checkout-btn">
+          Confirmar e Pagar R$ {{ bookingDetails.totalPrice | number:'1.2-2' }}
+        </button>
+      </form>
+    </div>
+
+    <!-- Right Column: Booking Summary Card -->
+    <div class="summary-column">
+      <div class="summary-card">
+        <h3 class="summary-title">Resumo da Reserva</h3>
+
+        <div class="hotel-summary">
+          <h4 class="hotel-name">{{ bookingDetails.hotel.name }}</h4>
+          <div class="location">
+            <ng-icon name="lucideMapPin" class="icon"></ng-icon>
+            <span>{{ bookingDetails.hotel.city }}, {{ bookingDetails.hotel.state }}</span>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="stay-info">
+          <div class="info-row">
+            <ng-icon name="lucideCalendar" class="icon"></ng-icon>
+            <div>
+              <strong>Período:</strong>
+              <p>{{ bookingDetails.checkIn | date:'dd/MM/yyyy' }} — {{ bookingDetails.checkOut | date:'dd/MM/yyyy' }}</p>
+              <small>{{ bookingDetails.nights }} {{ bookingDetails.nights === 1 ? 'diária' : 'diárias' }}</small>
+            </div>
+          </div>
+
+          <div class="info-row">
+            <ng-icon name="lucideUsers" class="icon"></ng-icon>
+            <div>
+              <strong>Hóspedes:</strong>
+              <p>{{ bookingDetails.adults }} Adultos, {{ bookingDetails.children }} Crianças</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="selected-rooms-list">
+          <h5>Quarto(s) Selecionado(s)</h5>
+          @for (room of bookingDetails.selectedRooms; track room.id) {
+          <div class="room-item">
+            <span class="room-item-name">{{ room.name }}</span>
+            <span class="room-item-price">R$ {{ room.pricePerNight * bookingDetails.nights | number:'1.2-2' }}</span>
+          </div>
+          }
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="total-row">
+          <span>Valor Total</span>
+          <span class="total-price">R$ {{ bookingDetails.totalPrice | number:'1.2-2' }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Success View -->
+  <div *ngIf="isConfirmed && bookingDetails" class="confirmation-card">
+    <div class="success-icon-badge">
+      <ng-icon name="lucideShieldCheck"></ng-icon>
+    </div>
+    <h2>Reserva Confirmada com Sucesso!</h2>
+    <p class="code-text">Código da Reserva: <strong>{{ confirmationCode }}</strong></p>
+
+    <div class="details-box">
+      <p><strong>Hotel:</strong> {{ bookingDetails.hotel.name }}</p>
+      <p><strong>Entrada:</strong> {{ bookingDetails.checkIn | date:'dd/MM/yyyy' }} | <strong>Saída:</strong> {{ bookingDetails.checkOut | date:'dd/MM/yyyy' }}</p>
+      <p><strong>Titular:</strong> {{ checkoutForm.value.fullName }} ({{ checkoutForm.value.email }})</p>
+      <p><strong>Valor Total Pago:</strong> R$ {{ bookingDetails.totalPrice | number:'1.2-2' }}</p>
+    </div>
+
+    <button class="btn-primary finish-btn" (click)="finishAndGoHome()">Voltar ao Início</button>
+  </div>
+</div>
