@@ -2,6 +2,14 @@ import { Injectable, signal } from '@angular/core';
 import { Hotel } from '../models/hotel.model';
 import { Room } from '../models/room.model';
 
+export interface GuestInfo {
+  fullName: string;
+  email: string;
+  phone: string;
+  cpf: string;
+  paymentMethod: string;
+}
+
 export interface BookingDetails {
   hotel: Hotel;
   selectedRooms: Room[];
@@ -11,15 +19,18 @@ export interface BookingDetails {
   children: number;
   nights: number;
   totalPrice: number;
+  guestInfo?: GuestInfo;
 }
 
 const STORAGE_KEY = 'booking_draft';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class BookingStateService {
-  private bookingDetails = signal<BookingDetails | null>(this.loadFromStorage());
+  private bookingDetails = signal<BookingDetails | null>(
+    this.loadFromStorage(),
+  );
 
   setBookingDetails(details: BookingDetails): void {
     this.bookingDetails.set(details);

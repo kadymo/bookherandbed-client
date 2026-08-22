@@ -18,6 +18,10 @@
     <div class="form-column">
       <h1 class="page-title">Finalizar Reserva</h1>
 
+      <div *ngIf="errorMessage()" class="error-banner">
+        {{ errorMessage() }}
+      </div>
+
       <form [formGroup]="checkoutForm" (ngSubmit)="onSubmit()" class="checkout-form">
         <section class="checkout-section">
           <h2>1. Dados do Hóspede Principal</h2>
@@ -103,8 +107,13 @@
           </div>
         </section>
 
-        <button type="submit" class="submit-checkout-btn">
-          Confirmar e Pagar R$ {{ bookingDetails.totalPrice | number:'1.2-2' }}
+        <button type="submit" class="submit-checkout-btn" [disabled]="isLoading() || checkoutForm.invalid">
+          <span *ngIf="!isLoading()">
+            Confirmar e Pagar R$ {{ bookingDetails.totalPrice | number:'1.2-2' }}
+          </span>
+          <span *ngIf="isLoading()">
+            <ng-icon name="lucideLoader" class="spin"></ng-icon> Processando...
+          </span>
         </button>
       </form>
     </div>
