@@ -1,8 +1,18 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { Router } from '@angular/router';
-import { BookingDetails, BookingStateService } from '../../core/services/booking-state.service';
+import {
+  BookingDetails,
+  BookingStateService,
+} from '../../core/services/booking-state.service';
+import { ReservationService } from '../../core/services/reservation.service';
+import { AuthService } from '../../core/services/auth.service';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideArrowLeft,
@@ -12,7 +22,8 @@ import {
   lucideCheck,
   lucideCreditCard,
   lucideShieldCheck,
-  lucideHotel
+  lucideHotel,
+  lucideLoader,
 } from '@ng-icons/lucide';
 
 @Component({
@@ -28,21 +39,26 @@ import {
       lucideCheck,
       lucideCreditCard,
       lucideShieldCheck,
-      lucideHotel
-    })
+      lucideHotel,
+      lucideLoader,
+    }),
   ],
   templateUrl: './checkout.component.html',
-  styleUrl: './checkout.component.css'
+  styleUrl: './checkout.component.css',
 })
 export class CheckoutComponent implements OnInit {
   private router = inject(Router);
   private fb = inject(FormBuilder);
   private bookingStateService = inject(BookingStateService);
+  private reservationService = inject(ReservationService);
+  private authService = inject(AuthService);
 
   bookingDetails: BookingDetails | null = null;
   checkoutForm!: FormGroup;
   isConfirmed: boolean = false;
   confirmationCode: string = '';
+  isLoading = signal(false);
+  errorMessage = signal<string | null>(null);
 
   ngOnInit(): void {
     this.bookingDetails = this.bookingStateService.getBookingDetails();
@@ -55,7 +71,7 @@ export class CheckoutComponent implements OnInit {
       email: ['', [Validators.required, Validators.email]],
       phone: ['', [Validators.required]],
       cpf: ['', [Validators.required]],
-      paymentMethod: ['credit_card', [Validators.required]]
+      paymentMethod: ['credit_card', [Validators.required]],
     });
   }
 
@@ -68,13 +84,24 @@ export class CheckoutComponent implements OnInit {
   }
 
   onSubmit(): void {
-    if (this.checkoutForm.invalid) {
+    if (
+      this.checkoutForm.invalid ||
+      !this.bookingDetails ||
+      !this.authService.currentUser()
+    ) {
       this.checkoutForm.markAllAsTouched();
       return;
     }
 
-    this.confirmationCode = 'RES-' + Math.random().toString(36).substring(2, 9).toUpperCase();
-    this.isConfirmed = true;
+    const bookingDetails = this.bookingStateService.getBookingDetails();
+    if (!bookingDetails) return;
+
+    this.bookingStateService.setBookingDetails({
+      ...bookingDetails,
+      guestInfo: this.checkoutForm.value,
+    });
+
+    this.router.navigate(['/reservation-summary']);
   }
 
   finishAndGoHome(): void {

@@ -1,0 +1,4 @@
+.summary-container { padding: 20px; max-width: 600px; margin: auto; }
+.summary-section { margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+.error { color: red; margin-top: 10px; }
+.actions { display: flex; gap: 10px; }

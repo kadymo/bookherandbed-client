@@ -1,0 +1,71 @@
+import { Component, inject, signal, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
+import {
+  BookingStateService,
+  BookingDetails,
+} from '../../core/services/booking-state.service';
+import { ReservationService } from '../../core/services/reservation.service';
+import { AuthService } from '../../core/services/auth.service';
+
+@Component({
+  selector: 'app-reservation-summary',
+  standalone: true,
+  imports: [CommonModule],
+  templateUrl: './reservation-summary.component.html',
+  styleUrl: './reservation-summary.component.css',
+})
+export class ReservationSummaryComponent implements OnInit {
+  private bookingStateService = inject(BookingStateService);
+  private reservationService = inject(ReservationService);
+  private authService = inject(AuthService);
+  public router = inject(Router);
+
+  bookingDetails = signal<BookingDetails | null>(null);
+  isLoading = signal(false);
+  errorMessage = signal<string | null>(null);
+
+  ngOnInit() {
+    this.bookingDetails.set(this.bookingStateService.getBookingDetails());
+  }
+
+  onCancel() {
+    this.bookingStateService.clearBookingDetails();
+    this.router.navigate(['/']);
+  }
+
+  onConfirm() {
+    const details = this.bookingDetails();
+    const user = this.authService.currentUser();
+    if (!details || !user) return;
+
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+
+    const reservationRequest = {
+      userId: user.id,
+      hotelId: details.hotel.id,
+      roomIds: details.selectedRooms.map((r) => r.id),
+      startDate: details.checkIn,
+      endDate: details.checkOut,
+      baseCost: details.totalPrice,
+      adultCount: details.adults.toString(),
+      childCount: details.children.toString(),
+    };
+
+    this.reservationService.createReservation(reservationRequest).subscribe({
+      next: () => {
+        this.isLoading.set(false);
+        this.bookingStateService.clearBookingDetails();
+        alert('Reserva confirmada com sucesso!');
+        this.router.navigate(['/']);
+      },
+      error: (err) => {
+        this.isLoading.set(false);
+        this.errorMessage.set(
+          err.error?.message || 'Erro ao confirmar reserva.',
+        );
+      },
+    });
+  }
+}

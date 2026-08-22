@@ -1,0 +1,55 @@
+<>
+  <div class="summary-container" *ngIf="bookingDetails(); else emptyState">
+    <h1>Resumo da Reserva</h1>
+
+    <div class="summary-section">
+      <h2>Dados do Hóspede</h2>
+      <p><strong>Nome:</strong> {{ bookingDetails()!.guestInfo?.fullName }}</p>
+      <p><strong>E-mail:</strong> {{ bookingDetails()!.guestInfo?.email }}</p>
+    </div>
+
+    <div class="summary-section">
+      <h2>Período</h2>
+      <p>{{ bookingDetails()!.checkIn | date:'dd/MM/yyyy' }}
+        até {{ bookingDetails()!.checkOut | date:'dd/MM/yyyy' }}</p>
+      <p>{{ bookingDetails()!.nights }} diárias</p>
+    </div>
+
+    <div class="summary-section">
+      <h2>Quartos Selecionados</h2>
+      <ul>
+        <li *ngFor="let room of bookingDetails()!.selectedRooms">
+          {{ room.name }} - Preço: R$ {{ room.pricePerNight * bookingDetails()!.nights | number:'1.2-2' }}
+        </li>
+      </ul>
+    </div>
+
+    <div class="summary-section">
+      <h2>Custos</h2>
+      <p>Preço Base: R$ {{ bookingDetails()!.totalPrice | number:'1.2-2' }}</p>
+      <!-- Promoções seriam calculadas pelo backend na persistência -->
+      <p><strong>Preço Final: R$ {{ bookingDetails()!.totalPrice | number:'1.2-2' }}</strong></p>
+    </div>
+
+    <div class="summary-section">
+      <h2>Política de Cancelamento</h2>
+      <p>Reservas canceladas com até 48h de antecedência têm reembolso integral.</p>
+    </div>
+
+    <div class="actions">
+      <button (click)="onCancel()" [disabled]="isLoading()">Cancelar</button>
+      <button (click)="onConfirm()" [disabled]="isLoading()">
+        {{ isLoading() ? 'Confirmando...' : 'Confirmar Reserva' }}
+      </button>
+    </div>
+
+    <p *ngIf="errorMessage()" class="error">{{ errorMessage() }}</p>
+  </div>
+
+  <ng-template #emptyState>
+    <div class="empty-container">
+      <h1>Nenhuma reserva em andamento.</h1>
+      <button (click)="router.navigate(['/'])">Voltar ao início</button>
+    </div>
+  </ng-template>
+</>
