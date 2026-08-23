@@ -11,6 +11,10 @@ import {
   BookingDetails,
   BookingStateService,
 } from '../../core/services/booking-state.service';
+import {
+  dateRangeValidator,
+  minSelectedRoomsValidator,
+} from '../../features/reservation/reservation.validators';
 import { ReservationService } from '../../core/services/reservation.service';
 import { AuthService } from '../../core/services/auth.service';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -66,13 +70,30 @@ export class CheckoutComponent implements OnInit {
   }
 
   initForm(): void {
-    this.checkoutForm = this.fb.group({
-      fullName: ['', [Validators.required, Validators.minLength(3)]],
-      email: ['', [Validators.required, Validators.email]],
-      phone: ['', [Validators.required]],
-      cpf: ['', [Validators.required]],
-      paymentMethod: ['credit_card', [Validators.required]],
-    });
+    this.checkoutForm = this.fb.group(
+      {
+        fullName: ['', [Validators.required, Validators.minLength(3)]],
+        email: ['', [Validators.required, Validators.email]],
+        phone: ['', [Validators.required]],
+        cpf: ['', [Validators.required]],
+        checkIn: [this.bookingDetails?.checkIn || '', [Validators.required]],
+        checkOut: [this.bookingDetails?.checkOut || '', [Validators.required]],
+        adults: [
+          this.bookingDetails?.adults ?? 1,
+          [Validators.required, Validators.min(1)],
+        ],
+        children: [
+          this.bookingDetails?.children ?? 0,
+          [Validators.required, Validators.min(0)],
+        ],
+        selectedRooms: [
+          this.bookingDetails?.selectedRooms || [],
+          [minSelectedRoomsValidator(1)],
+        ],
+        paymentMethod: ['credit_card', [Validators.required]],
+      },
+      { validators: dateRangeValidator() },
+    );
   }
 
   onBack(): void {

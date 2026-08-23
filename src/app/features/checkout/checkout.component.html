@@ -56,6 +56,39 @@
             </div>
 
             <div class="form-group">
+              <label for="checkIn">Data de Check-in</label>
+              <input id="checkIn" type="date" formControlName="checkIn" 
+                    [class.is-invalid]="checkoutForm.get('checkIn')?.touched && (checkoutForm.get('checkIn')?.invalid || checkoutForm.hasError('dateRangeInvalid'))" />
+            </div>
+
+            <div class="form-group">
+              <label for="checkOut">Data de Check-out</label>
+              <input id="checkOut" type="date" formControlName="checkOut" 
+                    [class.is-invalid]="checkoutForm.get('checkOut')?.touched && (checkoutForm.get('checkOut')?.invalid || checkoutForm.hasError('dateRangeInvalid'))" />
+              <span *ngIf="checkoutForm.hasError('dateRangeInvalid') && (checkoutForm.get('checkOut')?.touched || checkoutForm.get('checkIn')?.touched)" class="error-msg">
+                A data de check-out deve ser posterior à data de check-in.
+              </span>
+            </div>
+          
+            <div class="form-group">
+              <label for="adults">Adultos (Mínimo 1)</label>
+              <input id="adults" type="number" formControlName="adults" 
+                    [class.is-invalid]="checkoutForm.get('adults')?.invalid && checkoutForm.get('adults')?.touched" />
+              <span *ngIf="checkoutForm.get('adults')?.hasError('min') && checkoutForm.get('adults')?.touched" class="error-msg">
+                O número de adultos deve ser maior que zero.
+              </span>
+            </div>
+
+            <div class="form-group">
+              <label for="children">Crianças (< 5 anos)</label>
+              <input id="children" type="number" formControlName="children" 
+                    [class.is-invalid]="checkoutForm.get('children')?.invalid && checkoutForm.get('children')?.touched" />
+              <span *ngIf="checkoutForm.get('children')?.hasError('min') && checkoutForm.get('children')?.touched" class="error-msg">
+                O número de crianças não pode ser negativo.
+              </span>
+            </div>
+
+            <div class="form-group">
               <label for="phone">Telefone / WhatsApp</label>
               <input
                 id="phone"
@@ -81,6 +114,13 @@
             />
             <span *ngIf="checkoutForm.get('cpf')?.invalid && checkoutForm.get('cpf')?.touched" class="error-msg">
               CPF obrigatório.
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label>Quartos Selecionados</label>
+            <span *ngIf="checkoutForm.get('selectedRooms')?.hasError('noRoomsSelected') && checkoutForm.get('selectedRooms')?.touched" class="error-msg">
+              Deve haver pelo menos um quarto selecionado.
             </span>
           </div>
         </section>
