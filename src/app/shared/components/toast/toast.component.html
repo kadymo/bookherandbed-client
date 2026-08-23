@@ -1,0 +1,24 @@
+<div class="toast-container">
+  <div
+    *ngFor="let msg of notification.messages$()"
+    class="toast-item"
+    [class.toast-error]="msg.type === 'error'"
+    [class.toast-success]="msg.type === 'success'"
+    [class.toast-info]="msg.type === 'info'"
+  >
+    <span class="toast-icon">
+      <span *ngIf="msg.type === 'error'">⚠️</span>
+      <span *ngIf="msg.type === 'success'">✅</span>
+      <span *ngIf="msg.type === 'info'">ℹ️</span>
+    </span>
+
+    <span class="toast-text">{{ msg.text }}</span>
+
+    <app-button
+      label="✕"
+      type="button"
+      class="toast-close-btn"
+      (click)="notification.removeMessage(msg.id)"
+    ></app-button>
+  </div>
+</div>
