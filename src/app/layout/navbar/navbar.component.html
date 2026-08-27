@@ -8,10 +8,12 @@
     <div class="auth-actions">
       @if (isAuthenticated()) {
         <div class="user-info">
-          <div class="user-avatar">
-            <ng-icon name="lucideUser"></ng-icon>
-          </div>
-          <span class="user-greeting">Olá, <strong>{{ currentUser()?.username }}</strong></span>
+          <a class="user-profile-link" routerLink="/profile" title="Ver Meu Perfil">
+            <div class="user-avatar">
+              <ng-icon name="lucideUser"></ng-icon>
+            </div>
+            <span class="user-greeting">Olá, <strong>{{ currentUser()?.username }}</strong></span>
+          </a>
           <button class="logout-btn" (click)="logout()" type="button" title="Sair">
             <ng-icon name="lucideLogOut"></ng-icon>
             <span>Sair</span>
