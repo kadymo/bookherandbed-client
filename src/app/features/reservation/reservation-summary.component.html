@@ -1,53 +1,154 @@
-<div class="summary-container" *ngIf="bookingDetails(); else emptyState">
-  <h1>Resumo da Reserva</h1>
-
-  <div class="summary-section">
-    <h2>Dados do Hóspede</h2>
-    <p><strong>Nome:</strong> {{ bookingDetails()!.guestInfo?.fullName }}</p>
-    <p><strong>E-mail:</strong> {{ bookingDetails()!.guestInfo?.email }}</p>
-  </div>
-
-  <div class="summary-section">
-    <h2>Período</h2>
-    <p>{{ bookingDetails()!.checkIn | date:'dd/MM/yyyy' }}
-      até {{ bookingDetails()!.checkOut | date:'dd/MM/yyyy' }}</p>
-    <p>{{ bookingDetails()!.nights }} diárias</p>
-  </div>
-
-  <div class="summary-section">
-    <h2>Quartos Selecionados</h2>
-    <ul>
-      <li *ngFor="let room of bookingDetails()!.selectedRooms">
-        {{ room.name }} - Preço: R$ {{ room.pricePerNight * bookingDetails()!.nights | number:'1.2-2' }}
-      </li>
-    </ul>
-  </div>
-
-  <div class="summary-section">
-    <h2>Custos</h2>
-    <p>Preço Base: R$ {{ bookingDetails()!.totalPrice | number:'1.2-2' }}</p>
-    <!-- Promoções seriam calculadas pelo backend na persistência -->
-    <p><strong>Preço Final: R$ {{ bookingDetails()!.totalPrice | number:'1.2-2' }}</strong></p>
-  </div>
-
-  <div class="summary-section">
-    <h2>Política de Cancelamento</h2>
-    <p>Reservas canceladas com até 48h de antecedência têm reembolso integral.</p>
-  </div>
-
-  <div class="actions">
-    <button (click)="onCancel()" [disabled]="isLoading()">Cancelar</button>
-    <button (click)="onConfirm()" [disabled]="isLoading()">
-      {{ isLoading() ? 'Confirmando...' : 'Confirmar Reserva' }}
+<div class="summary-page-container">
+  <div class="top-nav">
+    <button class="back-btn" (click)="router.navigate(['/checkout'])">
+      <ng-icon name="lucideArrowLeft"></ng-icon>
+      <span>Voltar para o Checkout</span>
     </button>
   </div>
 
-  <p *ngIf="errorMessage()" class="error">{{ errorMessage() }}</p>
+  <div class="summary-content" *ngIf="bookingDetails(); else emptyState">
+    <h1 class="page-title">Resumo da Reserva</h1>
+    <p class="subtitle">Confira todas as informações da sua hospedagem antes de finalizar.</p>
+
+    <div *ngIf="errorMessage()" class="alert alert-error">
+      <ng-icon name="lucideCircleAlert" class="alert-icon"></ng-icon>
+      <span>{{ errorMessage() }}</span>
+    </div>
+
+    <div class="summary-card-wrapper">
+      <!-- Hotel Header Card -->
+      <section class="summary-card hotel-info-card" *ngIf="bookingDetails()!.hotel">
+        <div class="hotel-header">
+          <div class="hotel-icon-badge">
+            <ng-icon name="lucideHotel"></ng-icon>
+          </div>
+          <div>
+            <h2>{{ bookingDetails()!.hotel.name }}</h2>
+            <p class="location" *ngIf="bookingDetails()!.hotel.city">
+              <ng-icon name="lucideMapPin" class="location-icon"></ng-icon>
+              <span>{{ bookingDetails()!.hotel.city }}, {{ bookingDetails()!.hotel.state }}</span>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Guest Info Card -->
+      <section class="summary-card">
+        <div class="card-header">
+          <ng-icon name="lucideUser" class="card-icon"></ng-icon>
+          <h2>Dados do Hóspede Principal</h2>
+        </div>
+        <div class="card-body grid-2">
+          <div class="info-item">
+            <span class="info-label">Nome Completo</span>
+            <span class="info-value">{{ bookingDetails()!.guestInfo?.fullName || 'Não informado' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">E-mail</span>
+            <span class="info-value">{{ bookingDetails()!.guestInfo?.email || 'Não informado' }}</span>
+          </div>
+          <div class="info-item" *ngIf="bookingDetails()!.guestInfo?.phone">
+            <span class="info-label">Telefone / WhatsApp</span>
+            <span class="info-value">{{ bookingDetails()!.guestInfo?.phone }}</span>
+          </div>
+          <div class="info-item" *ngIf="bookingDetails()!.guestInfo?.cpf">
+            <span class="info-label">CPF / Passaporte</span>
+            <span class="info-value">{{ bookingDetails()!.guestInfo?.cpf }}</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Period & Guests Card -->
+      <section class="summary-card">
+        <div class="card-header">
+          <ng-icon name="lucideCalendar" class="card-icon"></ng-icon>
+          <h2>Período e Hóspedes</h2>
+        </div>
+        <div class="card-body grid-3">
+          <div class="info-item">
+            <span class="info-label">Check-in</span>
+            <span class="info-value">{{ bookingDetails()!.checkIn | date:'dd/MM/yyyy' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Check-out</span>
+            <span class="info-value">{{ bookingDetails()!.checkOut | date:'dd/MM/yyyy' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Permanência & Hóspedes</span>
+            <span class="info-value">
+              {{ bookingDetails()!.nights }} {{ bookingDetails()!.nights === 1 ? 'diária' : 'diárias' }} ({{ bookingDetails()!.adults }} Adulto(s)<span *ngIf="bookingDetails()!.children">, {{ bookingDetails()!.children }} Criança(s)</span>)
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Rooms Card -->
+      <section class="summary-card">
+        <div class="card-header">
+          <ng-icon name="lucideHotel" class="card-icon"></ng-icon>
+          <h2>Quartos Selecionados</h2>
+        </div>
+        <div class="card-body">
+          <ul class="rooms-list">
+            <li *ngFor="let room of bookingDetails()!.selectedRooms" class="room-row">
+              <div class="room-details">
+                <span class="room-name">{{ room.name }}</span>
+                <span class="room-desc" *ngIf="room.description">{{ room.description }}</span>
+              </div>
+              <span class="room-price">R$ {{ room.pricePerNight * bookingDetails()!.nights | number:'1.2-2' }}</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Costs Card -->
+      <section class="summary-card costs-card">
+        <div class="card-header">
+          <ng-icon name="lucideCreditCard" class="card-icon"></ng-icon>
+          <h2>Resumo Financeiro</h2>
+        </div>
+        <div class="card-body">
+          <div class="cost-row">
+            <span>Preço Base ({{ bookingDetails()!.nights }} {{ bookingDetails()!.nights === 1 ? 'diária' : 'diárias' }})</span>
+            <span>R$ {{ bookingDetails()!.totalPrice | number:'1.2-2' }}</span>
+          </div>
+          <div class="divider"></div>
+          <div class="cost-row total-row">
+            <span>Preço Final</span>
+            <span class="total-price">R$ {{ bookingDetails()!.totalPrice | number:'1.2-2' }}</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cancellation Policy Card -->
+      <section class="summary-card policy-card">
+        <div class="card-header">
+          <ng-icon name="lucideShieldCheck" class="card-icon"></ng-icon>
+          <h2>Política de Cancelamento</h2>
+        </div>
+        <div class="card-body">
+          <p class="policy-text">Reservas canceladas com até 48h de antecedência têm reembolso integral.</p>
+        </div>
+      </section>
+
+      <!-- Actions -->
+      <div class="actions">
+        <button class="btn-cancel" (click)="onCancel()" [disabled]="isLoading()">Cancelar</button>
+        <button class="btn-confirm" (click)="onConfirm()" [disabled]="isLoading()">
+          <ng-icon *ngIf="isLoading()" name="lucideLoader" class="spin"></ng-icon>
+          <span>{{ isLoading() ? 'Confirmando...' : 'Confirmar Reserva' }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #emptyState>
+    <div class="empty-state-card">
+      <ng-icon name="lucideHotel" class="empty-icon"></ng-icon>
+      <h2>Nenhuma reserva em andamento</h2>
+      <p>Selecione um hotel e quartos antes de prosseguir.</p>
+      <button class="btn-confirm" (click)="router.navigate(['/'])">Voltar ao início</button>
+    </div>
+  </ng-template>
 </div>
 
-<ng-template #emptyState>
-  <div class="empty-container">
-    <h1>Nenhuma reserva em andamento.</h1>
-    <button (click)="router.navigate(['/'])">Voltar ao início</button>
-  </div>
-</ng-template>

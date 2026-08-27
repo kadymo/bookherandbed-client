@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   FormBuilder,
@@ -14,6 +14,10 @@ import {
 import {
   dateRangeValidator,
   minSelectedRoomsValidator,
+  cpfValidator,
+  phoneValidator,
+  formatCPF,
+  formatPhone,
 } from '../../features/reservation/reservation.validators';
 import { ReservationService } from '../../core/services/reservation.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -28,6 +32,8 @@ import {
   lucideShieldCheck,
   lucideHotel,
   lucideLoader,
+  lucideCircleAlert,
+  lucideLogIn,
 } from '@ng-icons/lucide';
 
 @Component({
@@ -45,6 +51,8 @@ import {
       lucideShieldCheck,
       lucideHotel,
       lucideLoader,
+      lucideCircleAlert,
+      lucideLogIn,
     }),
   ],
   templateUrl: './checkout.component.html',
@@ -55,7 +63,7 @@ export class CheckoutComponent implements OnInit {
   private fb = inject(FormBuilder);
   private bookingStateService = inject(BookingStateService);
   private reservationService = inject(ReservationService);
-  private authService = inject(AuthService);
+  public authService = inject(AuthService);
 
   bookingDetails: BookingDetails | null = null;
   checkoutForm!: FormGroup;
@@ -63,6 +71,24 @@ export class CheckoutComponent implements OnInit {
   confirmationCode: string = '';
   isLoading = signal(false);
   errorMessage = signal<string | null>(null);
+  readonly isSubmitted = signal<boolean>(false);
+
+  constructor() {
+    effect(() => {
+      const user = this.authService.currentUser();
+      if (user && this.checkoutForm) {
+        const currentName = this.checkoutForm.get('fullName')?.value;
+        const currentEmail = this.checkoutForm.get('email')?.value;
+
+        if (!currentName) {
+          this.checkoutForm.patchValue({ fullName: user.username });
+        }
+        if (!currentEmail) {
+          this.checkoutForm.patchValue({ email: user.email });
+        }
+      }
+    });
+  }
 
   ngOnInit(): void {
     this.bookingDetails = this.bookingStateService.getBookingDetails();
@@ -70,12 +96,22 @@ export class CheckoutComponent implements OnInit {
   }
 
   initForm(): void {
+    const user = this.authService.currentUser();
+    const initialPhone = formatPhone(this.bookingDetails?.guestInfo?.phone || '');
+    const initialCpf = formatCPF(this.bookingDetails?.guestInfo?.cpf || '');
+
     this.checkoutForm = this.fb.group(
       {
-        fullName: ['', [Validators.required, Validators.minLength(3)]],
-        email: ['', [Validators.required, Validators.email]],
-        phone: ['', [Validators.required]],
-        cpf: ['', [Validators.required]],
+        fullName: [
+          this.bookingDetails?.guestInfo?.fullName || user?.username || '',
+          [Validators.required, Validators.minLength(3)],
+        ],
+        email: [
+          this.bookingDetails?.guestInfo?.email || user?.email || '',
+          [Validators.required, Validators.email],
+        ],
+        phone: [initialPhone, [Validators.required, phoneValidator()]],
+        cpf: [initialCpf, [Validators.required, cpfValidator()]],
         checkIn: [this.bookingDetails?.checkIn || '', [Validators.required]],
         checkOut: [this.bookingDetails?.checkOut || '', [Validators.required]],
         adults: [
@@ -90,9 +126,41 @@ export class CheckoutComponent implements OnInit {
           this.bookingDetails?.selectedRooms || [],
           [minSelectedRoomsValidator(1)],
         ],
-        paymentMethod: ['credit_card', [Validators.required]],
+        paymentMethod: [
+          this.bookingDetails?.guestInfo?.paymentMethod || 'credit_card',
+          [Validators.required],
+        ],
       },
       { validators: dateRangeValidator() },
+    );
+  }
+
+  onPhoneInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const formatted = formatPhone(input.value);
+    input.value = formatted;
+    this.checkoutForm.get('phone')?.setValue(formatted, { emitEvent: false });
+  }
+
+  onCpfInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const formatted = formatCPF(input.value);
+    input.value = formatted;
+    this.checkoutForm.get('cpf')?.setValue(formatted, { emitEvent: false });
+  }
+
+  isFieldInvalid(fieldName: string): boolean {
+    const field = this.checkoutForm.get(fieldName);
+    if (!field) return false;
+    return !!(field.invalid && (field.touched || field.dirty || this.isSubmitted()));
+  }
+
+  isDateRangeInvalid(): boolean {
+    return (
+      this.checkoutForm.hasError('dateRangeInvalid') &&
+      (this.checkoutForm.get('checkIn')?.touched ||
+        this.checkoutForm.get('checkOut')?.touched ||
+        this.isSubmitted())
     );
   }
 
@@ -104,15 +172,31 @@ export class CheckoutComponent implements OnInit {
     }
   }
 
+  goToLogin(): void {
+    this.router.navigate(['/login'], {
+      queryParams: { returnUrl: '/checkout' },
+    });
+  }
+
   onSubmit(): void {
-    if (
-      this.checkoutForm.invalid ||
-      !this.bookingDetails ||
-      !this.authService.currentUser()
-    ) {
-      this.checkoutForm.markAllAsTouched();
+    this.isSubmitted.set(true);
+    this.checkoutForm.markAllAsTouched();
+
+    if (!this.authService.currentUser()) {
+      this.errorMessage.set(
+        'Você precisa estar logado na aplicação para continuar e realizar o pagamento.',
+      );
       return;
     }
+
+    if (this.checkoutForm.invalid || !this.bookingDetails) {
+      this.errorMessage.set(
+        'Por favor, preencha todos os campos obrigatórios corretamente antes de prosseguir.',
+      );
+      return;
+    }
+
+    this.errorMessage.set(null);
 
     const bookingDetails = this.bookingStateService.getBookingDetails();
     if (!bookingDetails) return;
@@ -130,3 +214,6 @@ export class CheckoutComponent implements OnInit {
     this.router.navigate(['/']);
   }
 }
+
+
+

@@ -4,6 +4,7 @@ import { LoginComponent } from './features/auth/login/login.component';
 import { RegisterComponent } from './features/auth/register/register.component';
 import { CheckoutComponent } from './features/checkout/checkout.component';
 import { ReservationSummaryComponent } from './features/reservation/reservation-summary.component';
+import { ProfileComponent } from './features/profile/profile.component';
 
 export const routes: Routes = [
   { path: '', component: HomePageComponent },
@@ -12,5 +13,7 @@ export const routes: Routes = [
   { path: 'hotel/:id', component: HomePageComponent },
   { path: 'checkout', component: CheckoutComponent },
   { path: 'reservation-summary', component: ReservationSummaryComponent },
+  { path: 'profile', component: ProfileComponent },
   { path: '**', redirectTo: '' },
 ];
+

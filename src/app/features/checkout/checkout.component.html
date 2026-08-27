@@ -28,14 +28,9 @@
 
           <div class="form-group">
             <label for="fullName">Nome Completo</label>
-            <input
-              id="fullName"
-              type="text"
-              formControlName="fullName"
-              placeholder="Ex: João da Silva"
-              [class.is-invalid]="checkoutForm.get('fullName')?.invalid && checkoutForm.get('fullName')?.touched"
-            />
-            <span *ngIf="checkoutForm.get('fullName')?.invalid && checkoutForm.get('fullName')?.touched" class="error-msg">
+            <input id="fullName" type="text" formControlName="fullName" placeholder="Ex: João da Silva"
+              [class.is-invalid]="isFieldInvalid('fullName')" />
+            <span *ngIf="isFieldInvalid('fullName')" class="error-msg">
               Informe seu nome completo.
             </span>
           </div>
@@ -43,83 +38,111 @@
           <div class="form-row">
             <div class="form-group">
               <label for="email">E-mail de Confirmação</label>
-              <input
-                id="email"
-                type="email"
-                formControlName="email"
-                placeholder="seuemail@exemplo.com"
-                [class.is-invalid]="checkoutForm.get('email')?.invalid && checkoutForm.get('email')?.touched"
-              />
-              <span *ngIf="checkoutForm.get('email')?.invalid && checkoutForm.get('email')?.touched" class="error-msg">
-                E-mail inválido.
+              <input id="email" type="email" formControlName="email" placeholder="seuemail@exemplo.com"
+                [class.is-invalid]="isFieldInvalid('email')" />
+              <span *ngIf="isFieldInvalid('email')" class="error-msg">
+                E-mail válido obrigatório.
               </span>
             </div>
 
             <div class="form-group">
               <label for="checkIn">Data de Check-in</label>
-              <input id="checkIn" type="date" formControlName="checkIn" 
-                    [class.is-invalid]="checkoutForm.get('checkIn')?.touched && (checkoutForm.get('checkIn')?.invalid || checkoutForm.hasError('dateRangeInvalid'))" />
+              <input id="checkIn" type="date" formControlName="checkIn"
+                [class.is-invalid]="isFieldInvalid('checkIn') || isDateRangeInvalid()" />
+              <span *ngIf="isFieldInvalid('checkIn')" class="error-msg">
+                Data de check-in é obrigatória.
+              </span>
             </div>
 
             <div class="form-group">
               <label for="checkOut">Data de Check-out</label>
-              <input id="checkOut" type="date" formControlName="checkOut" 
-                    [class.is-invalid]="checkoutForm.get('checkOut')?.touched && (checkoutForm.get('checkOut')?.invalid || checkoutForm.hasError('dateRangeInvalid'))" />
-              <span *ngIf="checkoutForm.hasError('dateRangeInvalid') && (checkoutForm.get('checkOut')?.touched || checkoutForm.get('checkIn')?.touched)" class="error-msg">
+              <input id="checkOut" type="date" formControlName="checkOut"
+                [class.is-invalid]="isFieldInvalid('checkOut') || isDateRangeInvalid()" />
+              <span *ngIf="isFieldInvalid('checkOut')" class="error-msg">
+                Data de check-out é obrigatória.
+              </span>
+              <span *ngIf="isDateRangeInvalid()" class="error-msg">
                 A data de check-out deve ser posterior à data de check-in.
               </span>
             </div>
-          
+
             <div class="form-group">
               <label for="adults">Adultos (Mínimo 1)</label>
-              <input id="adults" type="number" formControlName="adults" 
-                    [class.is-invalid]="checkoutForm.get('adults')?.invalid && checkoutForm.get('adults')?.touched" />
-              <span *ngIf="checkoutForm.get('adults')?.hasError('min') && checkoutForm.get('adults')?.touched" class="error-msg">
+              <input id="adults" type="number" formControlName="adults" [class.is-invalid]="isFieldInvalid('adults')" />
+              <span *ngIf="isFieldInvalid('adults')" class="error-msg">
                 O número de adultos deve ser maior que zero.
               </span>
             </div>
 
             <div class="form-group">
               <label for="children">Crianças (< 5 anos)</label>
-              <input id="children" type="number" formControlName="children" 
-                    [class.is-invalid]="checkoutForm.get('children')?.invalid && checkoutForm.get('children')?.touched" />
-              <span *ngIf="checkoutForm.get('children')?.hasError('min') && checkoutForm.get('children')?.touched" class="error-msg">
-                O número de crianças não pode ser negativo.
-              </span>
+                  <input id="children" type="number" formControlName="children"
+                    [class.is-invalid]="isFieldInvalid('children')" />
+                  <span *ngIf="isFieldInvalid('children')" class="error-msg">
+                    O número de crianças não pode ser negativo.
+                  </span>
             </div>
 
             <div class="form-group">
               <label for="phone">Telefone / WhatsApp</label>
-              <input
-                id="phone"
-                type="tel"
-                formControlName="phone"
-                placeholder="(11) 99999-9999"
-                [class.is-invalid]="checkoutForm.get('phone')?.invalid && checkoutForm.get('phone')?.touched"
-              />
-              <span *ngIf="checkoutForm.get('phone')?.invalid && checkoutForm.get('phone')?.touched" class="error-msg">
-                Telefone obrigatório.
+              <input id="phone" type="tel" formControlName="phone" placeholder="(11) 99999-9999"
+                (input)="onPhoneInput($event)" [class.is-invalid]="isFieldInvalid('phone')" />
+              <span *ngIf="isFieldInvalid('phone')" class="error-msg">
+                <ng-container *ngIf="checkoutForm.get('phone')?.hasError('required')">
+                  Telefone é obrigatório.
+                </ng-container>
+                <ng-container
+                  *ngIf="checkoutForm.get('phone')?.hasError('phoneInvalid') && !checkoutForm.get('phone')?.hasError('required')">
+                  Informe um telefone válido com DDD (10 ou 11 dígitos numéricos).
+                </ng-container>
               </span>
             </div>
           </div>
 
           <div class="form-group">
-            <label for="cpf">CPF ou Passaporte</label>
-            <input
-              id="cpf"
-              type="text"
-              formControlName="cpf"
-              placeholder="000.000.000-00"
-              [class.is-invalid]="checkoutForm.get('cpf')?.invalid && checkoutForm.get('cpf')?.touched"
-            />
-            <span *ngIf="checkoutForm.get('cpf')?.invalid && checkoutForm.get('cpf')?.touched" class="error-msg">
-              CPF obrigatório.
+            <label for="cpf">CPF</label>
+            <input id="cpf" type="text" formControlName="cpf" placeholder="000.000.000-00" (input)="onCpfInput($event)"
+              [class.is-invalid]="isFieldInvalid('cpf')" />
+            <span *ngIf="isFieldInvalid('cpf')" class="error-msg">
+              <ng-container *ngIf="checkoutForm.get('cpf')?.hasError('required')">
+                CPF é obrigatório.
+              </ng-container>
+              <ng-container
+                *ngIf="checkoutForm.get('cpf')?.hasError('cpfInvalid') && !checkoutForm.get('cpf')?.hasError('required')">
+                Informe um CPF válido com 11 dígitos numéricos.
+              </ng-container>
             </span>
           </div>
 
           <div class="form-group">
             <label>Quartos Selecionados</label>
-            <span *ngIf="checkoutForm.get('selectedRooms')?.hasError('noRoomsSelected') && checkoutForm.get('selectedRooms')?.touched" class="error-msg">
+
+            <div *ngIf="bookingDetails?.selectedRooms?.length; else noRoomsText" class="selected-rooms-container">
+              <div *ngFor="let room of bookingDetails?.selectedRooms" class="selected-room-card">
+                <div class="selected-room-info">
+                  <ng-icon name="lucideHotel" class="room-icon"></ng-icon>
+                  <div>
+                    <span class="room-title">{{ room.name }}</span>
+                    <p class="room-capacity" *ngIf="room.adultCapacity">
+                      Capacidade: {{ room.adultCapacity }} adulto(s)<span *ngIf="room.childcapacity">, {{
+                        room.childcapacity }} criança(s)</span>
+                    </p>
+                  </div>
+                </div>
+                <div class="selected-room-price">
+                  <span>R$ {{ room.pricePerNight * bookingDetails!.nights | number:'1.2-2' }}</span>
+                  <small>/ {{ bookingDetails!.nights }} {{ bookingDetails!.nights === 1 ? 'diária' : 'diárias'
+                    }}</small>
+                </div>
+              </div>
+            </div>
+            <ng-template #noRoomsText>
+              <div class="no-rooms-box">
+                <p>Nenhum quarto selecionado.</p>
+              </div>
+            </ng-template>
+
+            <span *ngIf="isFieldInvalid('selectedRooms')" class="error-msg">
               Deve haver pelo menos um quarto selecionado.
             </span>
           </div>
@@ -147,7 +170,21 @@
           </div>
         </section>
 
-        <button type="submit" class="submit-checkout-btn" [disabled]="isLoading() || checkoutForm.invalid">
+        <div *ngIf="!authService.currentUser()" class="login-warning-banner">
+          <div class="warning-left">
+            <ng-icon name="lucideCircleAlert" class="warning-icon"></ng-icon>
+            <div class="warning-text">
+              <strong>Você precisa estar logado na aplicação para continuar</strong>
+              <p>Por favor, faça login ou cadastre-se para confirmar e pagar sua reserva.</p>
+            </div>
+          </div>
+          <button type="button" class="btn-login-redirect" (click)="goToLogin()">
+            <ng-icon name="lucideLogIn"></ng-icon>
+            <span>Fazer Login</span>
+          </button>
+        </div>
+
+        <button type="submit" class="submit-checkout-btn" [disabled]="isLoading()">
           <span *ngIf="!isLoading()">
             Confirmar e Pagar R$ {{ bookingDetails.totalPrice | number:'1.2-2' }}
           </span>
@@ -178,7 +215,8 @@
             <ng-icon name="lucideCalendar" class="icon"></ng-icon>
             <div>
               <strong>Período:</strong>
-              <p>{{ bookingDetails.checkIn | date:'dd/MM/yyyy' }} — {{ bookingDetails.checkOut | date:'dd/MM/yyyy' }}</p>
+              <p>{{ bookingDetails.checkIn | date:'dd/MM/yyyy' }} — {{ bookingDetails.checkOut | date:'dd/MM/yyyy' }}
+              </p>
               <small>{{ bookingDetails.nights }} {{ bookingDetails.nights === 1 ? 'diária' : 'diárias' }}</small>
             </div>
           </div>
@@ -224,7 +262,8 @@
 
     <div class="details-box">
       <p><strong>Hotel:</strong> {{ bookingDetails.hotel.name }}</p>
-      <p><strong>Entrada:</strong> {{ bookingDetails.checkIn | date:'dd/MM/yyyy' }} | <strong>Saída:</strong> {{ bookingDetails.checkOut | date:'dd/MM/yyyy' }}</p>
+      <p><strong>Entrada:</strong> {{ bookingDetails.checkIn | date:'dd/MM/yyyy' }} | <strong>Saída:</strong> {{
+        bookingDetails.checkOut | date:'dd/MM/yyyy' }}</p>
       <p><strong>Titular:</strong> {{ checkoutForm.value.fullName }} ({{ checkoutForm.value.email }})</p>
       <p><strong>Valor Total Pago:</strong> R$ {{ bookingDetails.totalPrice | number:'1.2-2' }}</p>
     </div>
