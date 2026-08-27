@@ -119,6 +119,30 @@
 
           <div class="form-group">
             <label>Quartos Selecionados</label>
+
+            <div *ngIf="bookingDetails?.selectedRooms?.length; else noRoomsText" class="selected-rooms-container">
+              <div *ngFor="let room of bookingDetails?.selectedRooms" class="selected-room-card">
+                <div class="selected-room-info">
+                  <ng-icon name="lucideHotel" class="room-icon"></ng-icon>
+                  <div>
+                    <span class="room-title">{{ room.name }}</span>
+                    <p class="room-capacity" *ngIf="room.adultCapacity">
+                      Capacidade: {{ room.adultCapacity }} adulto(s)<span *ngIf="room.childcapacity">, {{ room.childcapacity }} criança(s)</span>
+                    </p>
+                  </div>
+                </div>
+                <div class="selected-room-price">
+                  <span>R$ {{ room.pricePerNight * bookingDetails!.nights | number:'1.2-2' }}</span>
+                  <small>/ {{ bookingDetails!.nights }} {{ bookingDetails!.nights === 1 ? 'diária' : 'diárias' }}</small>
+                </div>
+              </div>
+            </div>
+            <ng-template #noRoomsText>
+              <div class="no-rooms-box">
+                <p>Nenhum quarto selecionado.</p>
+              </div>
+            </ng-template>
+
             <span *ngIf="checkoutForm.get('selectedRooms')?.hasError('noRoomsSelected') && checkoutForm.get('selectedRooms')?.touched" class="error-msg">
               Deve haver pelo menos um quarto selecionado.
             </span>
@@ -146,6 +170,20 @@
             </label>
           </div>
         </section>
+
+        <div *ngIf="!authService.currentUser()" class="login-warning-banner">
+          <div class="warning-left">
+            <ng-icon name="lucideCircleAlert" class="warning-icon"></ng-icon>
+            <div class="warning-text">
+              <strong>Você precisa estar logado na aplicação para continuar</strong>
+              <p>Por favor, faça login ou cadastre-se para confirmar e pagar sua reserva.</p>
+            </div>
+          </div>
+          <button type="button" class="btn-login-redirect" (click)="goToLogin()">
+            <ng-icon name="lucideLogIn"></ng-icon>
+            <span>Fazer Login</span>
+          </button>
+        </div>
 
         <button type="submit" class="submit-checkout-btn" [disabled]="isLoading() || checkoutForm.invalid">
           <span *ngIf="!isLoading()">

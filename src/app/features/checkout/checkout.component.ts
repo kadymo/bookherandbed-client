@@ -28,6 +28,8 @@ import {
   lucideShieldCheck,
   lucideHotel,
   lucideLoader,
+  lucideCircleAlert,
+  lucideLogIn,
 } from '@ng-icons/lucide';
 
 @Component({
@@ -45,6 +47,8 @@ import {
       lucideShieldCheck,
       lucideHotel,
       lucideLoader,
+      lucideCircleAlert,
+      lucideLogIn,
     }),
   ],
   templateUrl: './checkout.component.html',
@@ -55,7 +59,7 @@ export class CheckoutComponent implements OnInit {
   private fb = inject(FormBuilder);
   private bookingStateService = inject(BookingStateService);
   private reservationService = inject(ReservationService);
-  private authService = inject(AuthService);
+  public authService = inject(AuthService);
 
   bookingDetails: BookingDetails | null = null;
   checkoutForm!: FormGroup;
@@ -104,12 +108,19 @@ export class CheckoutComponent implements OnInit {
     }
   }
 
+  goToLogin(): void {
+    this.router.navigate(['/login']);
+  }
+
   onSubmit(): void {
-    if (
-      this.checkoutForm.invalid ||
-      !this.bookingDetails ||
-      !this.authService.currentUser()
-    ) {
+    if (!this.authService.currentUser()) {
+      this.errorMessage.set(
+        'Você precisa estar logado na aplicação para continuar e realizar o pagamento.',
+      );
+      return;
+    }
+
+    if (this.checkoutForm.invalid || !this.bookingDetails) {
       this.checkoutForm.markAllAsTouched();
       return;
     }
@@ -130,3 +141,4 @@ export class CheckoutComponent implements OnInit {
     this.router.navigate(['/']);
   }
 }
+
