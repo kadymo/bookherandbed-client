@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   FormBuilder,
@@ -68,18 +68,42 @@ export class CheckoutComponent implements OnInit {
   isLoading = signal(false);
   errorMessage = signal<string | null>(null);
 
+  constructor() {
+    effect(() => {
+      const user = this.authService.currentUser();
+      if (user && this.checkoutForm) {
+        const currentName = this.checkoutForm.get('fullName')?.value;
+        const currentEmail = this.checkoutForm.get('email')?.value;
+
+        if (!currentName) {
+          this.checkoutForm.patchValue({ fullName: user.username });
+        }
+        if (!currentEmail) {
+          this.checkoutForm.patchValue({ email: user.email });
+        }
+      }
+    });
+  }
+
   ngOnInit(): void {
     this.bookingDetails = this.bookingStateService.getBookingDetails();
     this.initForm();
   }
 
   initForm(): void {
+    const user = this.authService.currentUser();
     this.checkoutForm = this.fb.group(
       {
-        fullName: ['', [Validators.required, Validators.minLength(3)]],
-        email: ['', [Validators.required, Validators.email]],
-        phone: ['', [Validators.required]],
-        cpf: ['', [Validators.required]],
+        fullName: [
+          this.bookingDetails?.guestInfo?.fullName || user?.username || '',
+          [Validators.required, Validators.minLength(3)],
+        ],
+        email: [
+          this.bookingDetails?.guestInfo?.email || user?.email || '',
+          [Validators.required, Validators.email],
+        ],
+        phone: [this.bookingDetails?.guestInfo?.phone || '', [Validators.required]],
+        cpf: [this.bookingDetails?.guestInfo?.cpf || '', [Validators.required]],
         checkIn: [this.bookingDetails?.checkIn || '', [Validators.required]],
         checkOut: [this.bookingDetails?.checkOut || '', [Validators.required]],
         adults: [
@@ -94,7 +118,10 @@ export class CheckoutComponent implements OnInit {
           this.bookingDetails?.selectedRooms || [],
           [minSelectedRoomsValidator(1)],
         ],
-        paymentMethod: ['credit_card', [Validators.required]],
+        paymentMethod: [
+          this.bookingDetails?.guestInfo?.paymentMethod || 'credit_card',
+          [Validators.required],
+        ],
       },
       { validators: dateRangeValidator() },
     );
@@ -109,7 +136,9 @@ export class CheckoutComponent implements OnInit {
   }
 
   goToLogin(): void {
-    this.router.navigate(['/login']);
+    this.router.navigate(['/login'], {
+      queryParams: { returnUrl: '/checkout' },
+    });
   }
 
   onSubmit(): void {
@@ -141,4 +170,5 @@ export class CheckoutComponent implements OnInit {
     this.router.navigate(['/']);
   }
 }
+
 

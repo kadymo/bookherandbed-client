@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMail, lucideLock, lucideLogIn, lucideCircleAlert } from '@ng-icons/lucide';
@@ -17,6 +17,7 @@ export class LoginComponent {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
+  public route = inject(ActivatedRoute);
 
   readonly isLoading = this.authService.isLoading;
   readonly backendError = signal<string | null>(null);
@@ -61,7 +62,8 @@ export class LoginComponent {
 
     this.authService.login({ email, password }).subscribe({
       next: () => {
-        this.router.navigate(['/']);
+        const returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/';
+        this.router.navigateByUrl(returnUrl);
       },
       error: (err: Error) => {
         this.backendError.set(err.message || 'Erro ao efetuar login.');
@@ -69,3 +71,4 @@ export class LoginComponent {
     });
   }
 }
+

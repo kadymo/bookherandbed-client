@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideUser, lucideMail, lucideLock, lucideUserPlus, lucideCircleAlert } from '@ng-icons/lucide';
@@ -26,6 +26,7 @@ export class RegisterComponent {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
+  public route = inject(ActivatedRoute);
 
   readonly isLoading = this.authService.isLoading;
   readonly backendError = signal<string | null>(null);
@@ -94,7 +95,10 @@ export class RegisterComponent {
     this.authService.register({ username, email, password }).subscribe({
       next: () => {
         this.authService.login({ email, password }).subscribe({
-          next: () => this.router.navigate(['/']),
+          next: () => {
+            const returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/';
+            this.router.navigateByUrl(returnUrl);
+          },
           error: () => this.router.navigate(['/login'])
         });
       },
@@ -104,3 +108,4 @@ export class RegisterComponent {
     });
   }
 }
+
