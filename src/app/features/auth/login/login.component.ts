@@ -1,22 +1,35 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import {
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
+import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideMail, lucideLock, lucideLogIn, lucideCircleAlert } from '@ng-icons/lucide';
+import {
+  lucideMail,
+  lucideLock,
+  lucideLogIn,
+  lucideCircleAlert,
+} from '@ng-icons/lucide';
 
 @Component({
   selector: 'app-login',
   standalone: true,
   imports: [ReactiveFormsModule, RouterLink, NgIcon],
-  providers: [provideIcons({ lucideMail, lucideLock, lucideLogIn, lucideCircleAlert })],
+  providers: [
+    provideIcons({ lucideMail, lucideLock, lucideLogIn, lucideCircleAlert }),
+  ],
   templateUrl: './login.component.html',
-  styleUrl: './login.component.css'
+  styleUrl: './login.component.css',
 })
 export class LoginComponent {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
+  public route = inject(ActivatedRoute);
 
   readonly isLoading = this.authService.isLoading;
   readonly backendError = signal<string | null>(null);
@@ -24,12 +37,16 @@ export class LoginComponent {
 
   readonly loginForm: FormGroup = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(8)]]
+    password: ['', [Validators.required, Validators.minLength(8)]],
   });
 
   isFieldInvalid(fieldName: string): boolean {
     const field = this.loginForm.get(fieldName);
-    return !!(field && field.invalid && (field.dirty || field.touched || this.isSubmitted()));
+    return !!(
+      field &&
+      field.invalid &&
+      (field.dirty || field.touched || this.isSubmitted())
+    );
   }
 
   getFieldError(fieldName: string): string {
@@ -37,7 +54,9 @@ export class LoginComponent {
     if (!field || !field.errors) return '';
 
     if (field.errors['required']) {
-      return fieldName === 'email' ? 'E-mail é obrigatório.' : 'Senha é obrigatória.';
+      return fieldName === 'email'
+        ? 'E-mail é obrigatório.'
+        : 'Senha é obrigatória.';
     }
     if (field.errors['email']) {
       return 'Informe um e-mail válido.';
@@ -61,11 +80,12 @@ export class LoginComponent {
 
     this.authService.login({ email, password }).subscribe({
       next: () => {
-        this.router.navigate(['/']);
+        const returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/';
+        this.router.navigateByUrl(returnUrl);
       },
       error: (err: Error) => {
         this.backendError.set(err.message || 'Erro ao efetuar login.');
-      }
+      },
     });
   }
 }

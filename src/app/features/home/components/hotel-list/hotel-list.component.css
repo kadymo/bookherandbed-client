@@ -1,8 +1,7 @@
 .hotel-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-  gap: 32px;
-  padding: 16px 0 48px 0;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 24px;
 }
 
 .no-results {
@@ -13,4 +12,17 @@
   border: 1px dashed var(--color-border-dashed);
   color: var(--text-muted);
   font-size: 1.1rem;
+}
+
+/* Responsividade */
+@media (max-width: 640px) {
+  .hotel-grid {
+    grid-template-columns: 1fr; 
+    gap: 16px;
+  }
+
+  .hotel-card {
+    width: 100%;
+    margin: 0 auto;
+  }
 }

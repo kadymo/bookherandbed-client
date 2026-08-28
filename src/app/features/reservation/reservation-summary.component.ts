@@ -7,11 +7,40 @@ import {
 } from '../../core/services/booking-state.service';
 import { ReservationService } from '../../core/services/reservation.service';
 import { AuthService } from '../../core/services/auth.service';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import {
+  lucideArrowLeft,
+  lucideCalendar,
+  lucideUsers,
+  lucideMapPin,
+  lucideHotel,
+  lucideLoader,
+  lucideUser,
+  lucideMail,
+  lucideCreditCard,
+  lucideShieldCheck,
+  lucideCircleAlert,
+} from '@ng-icons/lucide';
 
 @Component({
   selector: 'app-reservation-summary',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, NgIcon],
+  providers: [
+    provideIcons({
+      lucideArrowLeft,
+      lucideCalendar,
+      lucideUsers,
+      lucideMapPin,
+      lucideHotel,
+      lucideLoader,
+      lucideUser,
+      lucideMail,
+      lucideCreditCard,
+      lucideShieldCheck,
+      lucideCircleAlert,
+    }),
+  ],
   templateUrl: './reservation-summary.component.html',
   styleUrl: './reservation-summary.component.css',
 })

@@ -1,0 +1,141 @@
+<div class="dashboard-container">
+  <!-- Top Navigation / Back -->
+  <div class="top-nav">
+    <button class="back-btn" (click)="goToHome()">
+      <ng-icon name="lucideArrowLeft"></ng-icon>
+      <span>Voltar para o Início</span>
+    </button>
+  </div>
+
+  <div *ngIf="isAuthenticated(); else unauthenticatedState" class="dashboard-layout">
+    <!-- Sidebar Menu (Lado Esquerdo) -->
+    <aside class="dashboard-sidebar">
+      <div class="sidebar-user-card">
+        <div class="avatar-large">
+          <ng-icon name="lucideUser"></ng-icon>
+        </div>
+        <div class="user-meta">
+          <h3 class="user-name">{{ currentUser()?.username }}</h3>
+          <p class="user-email">{{ currentUser()?.email }}</p>
+          <span class="user-role-badge">
+            <ng-icon name="lucideShieldCheck" class="badge-icon"></ng-icon>
+            {{ currentUser()?.role === 'admin' ? 'Administrador' : 'Hóspede' }}
+          </span>
+        </div>
+      </div>
+
+      <div class="sidebar-divider"></div>
+
+      <nav class="sidebar-menu">
+        <button
+          type="button"
+          class="menu-item"
+          [class.active]="activeTab() === 'profile'"
+          (click)="activeTab.set('profile')"
+        >
+          <div class="menu-item-left">
+            <ng-icon name="lucideUser" class="menu-icon"></ng-icon>
+            <span>Meu Perfil</span>
+          </div>
+          <ng-icon name="lucideChevronRight" class="arrow-icon"></ng-icon>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="logout-sidebar-btn" (click)="logout()">
+          <ng-icon name="lucideLogOut"></ng-icon>
+          <span>Encerrar Sessão</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="dashboard-main">
+      <header class="content-header">
+        <h1 class="page-title">Meu Perfil</h1>
+        <p class="page-subtitle">Visualize e acompanhe os dados da sua conta cadastrada na plataforma.</p>
+      </header>
+
+      <!-- Profile View Section -->
+      <div class="profile-cards-grid">
+        <!-- Personal Information Card -->
+        <section class="profile-card">
+          <div class="card-header">
+            <div class="header-title font-bold">
+              <ng-icon name="lucideUser" class="card-header-icon"></ng-icon>
+              <h2>Informações Pessoais</h2>
+            </div>
+            <span class="status-badge">
+              <ng-icon name="lucideCircleCheck"></ng-icon> Conta Ativa
+            </span>
+          </div>
+
+          <div class="card-body">
+            <div class="info-grid">
+              <div class="info-group">
+                <label>Nome de Usuário</label>
+                <div class="info-box">
+                  <ng-icon name="lucideUser" class="box-icon"></ng-icon>
+                  <span>{{ currentUser()?.username }}</span>
+                </div>
+              </div>
+
+              <div class="info-group">
+                <label>E-mail de Cadastro</label>
+                <div class="info-box">
+                  <ng-icon name="lucideMail" class="box-icon"></ng-icon>
+                  <span>{{ currentUser()?.email }}</span>
+                </div>
+              </div>
+
+              <div class="info-group">
+                <label>Tipo de Perfil</label>
+                <div class="info-box">
+                  <ng-icon name="lucideShieldCheck" class="box-icon"></ng-icon>
+                  <span>{{ currentUser()?.role === 'admin' ? 'Administrador do Sistema' : 'Hóspede Registrado' }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Security & Account Card -->
+        <section class="profile-card">
+          <div class="card-header">
+            <div class="header-title">
+              <ng-icon name="lucideShieldCheck" class="card-header-icon"></ng-icon>
+              <h2>Segurança e Autenticação</h2>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <p class="security-desc">Sua conta está autenticada de forma segura na sessão atual.</p>
+
+            <div class="action-buttons-row">
+              <button type="button" class="btn-secondary" (click)="goToHome()">
+                <ng-icon name="lucideHotel"></ng-icon>
+                <span>Explorar Hotéis</span>
+              </button>
+              <button type="button" class="btn-logout-danger" (click)="logout()">
+                <ng-icon name="lucideLogOut"></ng-icon>
+                <span>Sair da Conta</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Unauthenticated Fallback -->
+  <ng-template #unauthenticatedState>
+    <div class="empty-state-card">
+      <ng-icon name="lucideUser" class="empty-icon"></ng-icon>
+      <h2>Você precisa estar logado</h2>
+      <p>Faça login na plataforma para visualizar seu perfil e gerenciar sua conta.</p>
+      <button class="btn-primary" (click)="router.navigate(['/login'], { queryParams: { returnUrl: '/profile' } })">
+        <span>Ir para a tela de Login</span>
+      </button>
+    </div>
+  </ng-template>
+</div>

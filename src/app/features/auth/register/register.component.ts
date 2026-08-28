@@ -1,11 +1,26 @@
 import { Component, inject, signal } from '@angular/core';
-import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import {
+  AbstractControl,
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
+import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideUser, lucideMail, lucideLock, lucideUserPlus, lucideCircleAlert } from '@ng-icons/lucide';
+import {
+  lucideUser,
+  lucideMail,
+  lucideLock,
+  lucideUserPlus,
+  lucideCircleAlert,
+} from '@ng-icons/lucide';
 
-function passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
+function passwordMatchValidator(
+  control: AbstractControl,
+): ValidationErrors | null {
   const password = control.get('password')?.value;
   const confirmPassword = control.get('confirmPassword')?.value;
   if (password && confirmPassword && password !== confirmPassword) {
@@ -18,14 +33,23 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
   selector: 'app-register',
   standalone: true,
   imports: [ReactiveFormsModule, RouterLink, NgIcon],
-  providers: [provideIcons({ lucideUser, lucideMail, lucideLock, lucideUserPlus, lucideCircleAlert })],
+  providers: [
+    provideIcons({
+      lucideUser,
+      lucideMail,
+      lucideLock,
+      lucideUserPlus,
+      lucideCircleAlert,
+    }),
+  ],
   templateUrl: './register.component.html',
-  styleUrl: './register.component.css'
+  styleUrl: './register.component.css',
 })
 export class RegisterComponent {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
+  public route = inject(ActivatedRoute);
 
   readonly isLoading = this.authService.isLoading;
   readonly backendError = signal<string | null>(null);
@@ -33,24 +57,42 @@ export class RegisterComponent {
 
   readonly registerForm: FormGroup = this.fb.group(
     {
-      username: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(30)]],
+      username: [
+        '',
+        [
+          Validators.required,
+          Validators.minLength(3),
+          Validators.maxLength(30),
+        ],
+      ],
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(8)]],
-      confirmPassword: ['', [Validators.required]]
+      confirmPassword: ['', [Validators.required]],
     },
-    { validators: passwordMatchValidator }
+    { validators: passwordMatchValidator },
   );
 
   isFieldInvalid(fieldName: string): boolean {
     const field = this.registerForm.get(fieldName);
-    const isMismatch = fieldName === 'confirmPassword' && this.registerForm.hasError('passwordMismatch');
-    return !!((field && field.invalid && (field.dirty || field.touched || this.isSubmitted())) || (isMismatch && (field?.dirty || field?.touched || this.isSubmitted())));
+    const isMismatch =
+      fieldName === 'confirmPassword' &&
+      this.registerForm.hasError('passwordMismatch');
+    return !!(
+      (field &&
+        field.invalid &&
+        (field.dirty || field.touched || this.isSubmitted())) ||
+      (isMismatch && (field?.dirty || field?.touched || this.isSubmitted()))
+    );
   }
 
   getFieldError(fieldName: string): string {
     const field = this.registerForm.get(fieldName);
 
-    if (fieldName === 'confirmPassword' && this.registerForm.hasError('passwordMismatch') && (field?.dirty || field?.touched || this.isSubmitted())) {
+    if (
+      fieldName === 'confirmPassword' &&
+      this.registerForm.hasError('passwordMismatch') &&
+      (field?.dirty || field?.touched || this.isSubmitted())
+    ) {
       return 'As senhas não coincidem.';
     }
 
@@ -94,13 +136,17 @@ export class RegisterComponent {
     this.authService.register({ username, email, password }).subscribe({
       next: () => {
         this.authService.login({ email, password }).subscribe({
-          next: () => this.router.navigate(['/']),
-          error: () => this.router.navigate(['/login'])
+          next: () => {
+            const returnUrl =
+              this.route.snapshot.queryParams['returnUrl'] || '/';
+            this.router.navigateByUrl(returnUrl);
+          },
+          error: () => this.router.navigate(['/login']),
         });
       },
       error: (err: Error) => {
         this.backendError.set(err.message || 'Erro ao efetuar cadastro.');
-      }
+      },
     });
   }
 }
