@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import {
   Reservation,
   CreateReservationRequest,
+  ReservationStatus,
 } from '../models/reservation.model';
 import { API_URL } from '../constants/api.constants';
 
