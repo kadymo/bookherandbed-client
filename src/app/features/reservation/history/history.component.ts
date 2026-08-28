@@ -3,13 +3,13 @@ import { CommonModule } from '@angular/common';
 import { ReservationService } from '../../../core/services/reservation.service';
 import { Reservation, ReservationStatus } from '../../../core/models/reservation.model';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideAlertTriangle, lucideCheckCircle, lucideXCircle } from '@ng-icons/lucide';
+import { lucideBadgeAlert, lucideBadgeCheck, lucideBadgeX } from '@ng-icons/lucide';
 
 @Component({
   selector: 'app-reservation-history',
   standalone: true,
   imports: [CommonModule, NgIcon],
-  providers: [provideIcons({ lucideAlertTriangle, lucideCheckCircle, lucideXCircle })],
+  providers: [provideIcons({ lucideBadgeAlert, lucideBadgeCheck, lucideBadgeX })],
   templateUrl: './history.component.html',
   styleUrl: './history.component.css'
 })

@@ -10,7 +10,11 @@
   <div class="reservation-list" *ngIf="!isLoading()">
     <div *ngFor="let res of reservations()" class="reservation-card" [ngClass]="{'cancelled': res.status === 'CANCELLED'}">
       <div class="res-info">
-        <h3>Reserva em {{ res.hotelId }}</h3>
+        <h3>
+          <ng-icon [name]="res.status === 'CANCELLED' ? 'lucideBadgeX' : (res.status === 'BUSY' ? 'lucideBadgeCheck' : 'lucideBadgeAlert')"></ng-icon>
+          Reserva Hotel ID: {{ res.hotelId }}
+        </h3>
+        <p>Quartos: {{ res.roomIds.join(', ') }}</p>
         <p>Datas: {{ res.startDate | date:'shortDate' }} - {{ res.endDate | date:'shortDate' }}</p>
         <p>Status: {{ res.status }}</p>
         <p>Valor Final: R$ {{ res.totalCost | number:'1.2-2' }}</p>
