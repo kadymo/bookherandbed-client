@@ -12,5 +12,12 @@ export const routes: Routes = [
   { path: 'hotel/:id', component: HomePageComponent },
   { path: 'checkout', component: CheckoutComponent },
   { path: 'reservation-summary', component: ReservationSummaryComponent },
+  {
+    path: 'history',
+    loadComponent: () =>
+      import('./features/reservation/history/history.component').then(
+        (m) => m.ReservationHistoryComponent,
+      ),
+  },
   { path: '**', redirectTo: '' },
 ];

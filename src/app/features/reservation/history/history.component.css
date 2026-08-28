@@ -1,0 +1,5 @@
+.history-container { padding: 20px; }
+.reservation-card { border: 1px solid #ccc; padding: 15px; margin-bottom: 10px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; }
+.reservation-card.cancelled { background-color: #f8d7da; border-color: #f5c6cb; }
+.cancel-btn { padding: 8px 16px; background-color: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer; }
+.cancel-btn:disabled { background-color: #6c757d; cursor: not-allowed; }
