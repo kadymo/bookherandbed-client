@@ -1,14 +1,18 @@
 <header class="navbar">
   <div class="container navbar-inner">
 
-    <a class="logo" routerLink="/">
+    <a class="logo" routerLink="/" (click)="closeMenu()">
       <img src="/bookherandbed-logo.svg" alt="BOOKHER & Bed" class="logo-img" />
     </a>
 
-    <div class="auth-actions">
+    <button class="mobile-toggle-btn" (click)="toggleMenu()" type="button" aria-label="Menu principal">
+      <ng-icon [name]="isMenuOpen() ? 'lucideX' : 'lucideMenu'"></ng-icon>
+    </button>
+
+    <div class="auth-actions" [class.open]="isMenuOpen()">
       @if (isAuthenticated()) {
         <div class="user-info">
-          <a class="user-profile-link" routerLink="/profile" title="Ver Meu Perfil">
+          <a class="user-profile-link" routerLink="/profile" (click)="closeMenu()" title="Ver Meu Perfil">
             <div class="user-avatar">
               <ng-icon name="lucideUser"></ng-icon>
             </div>
