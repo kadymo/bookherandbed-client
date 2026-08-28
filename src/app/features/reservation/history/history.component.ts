@@ -15,7 +15,7 @@ import { lucideBadgeAlert, lucideBadgeCheck, lucideBadgeX } from '@ng-icons/luci
 })
 export class ReservationHistoryComponent implements OnInit {
   private reservationService = inject(ReservationService);
-  
+
   reservations = signal<Reservation[]>([]);
   isLoading = signal(false);
 
@@ -36,17 +36,17 @@ export class ReservationHistoryComponent implements OnInit {
 
   isCancelable(reservation: Reservation): boolean {
     if (reservation.status !== ReservationStatus.BUSY) return false;
-    
+
     const now = new Date();
     const startDate = new Date(reservation.startDate);
     const diffInDays = (startDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24);
-    
+
     return diffInDays > 3;
   }
 
   onCancel(id: string) {
     if (!confirm('Tem certeza que deseja cancelar esta reserva?')) return;
-    
+
     this.reservationService.cancelReservation(id).subscribe({
       next: () => this.loadHistory(),
       error: (err) => alert(err.error?.message || 'Erro ao cancelar.')
