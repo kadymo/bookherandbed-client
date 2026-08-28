@@ -13,7 +13,13 @@ export const routes: Routes = [
   { path: 'hotel/:id', component: HomePageComponent },
   { path: 'checkout', component: CheckoutComponent },
   { path: 'reservation-summary', component: ReservationSummaryComponent },
-  { path: 'profile', component: ProfileComponent },
   { path: '**', redirectTo: '' },
+  { path: 'profile', component: ProfileComponent },
+  {
+    path: 'history',
+    loadComponent: () =>
+      import('./features/reservation/history/history.component').then(
+        (m) => m.ReservationHistoryComponent,
+      ),
+  },
 ];
-

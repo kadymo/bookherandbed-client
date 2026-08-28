@@ -1,0 +1,34 @@
+<div class="history-container">
+  <h1>Meu Histórico de Reservas</h1>
+  
+  <div *ngIf="isLoading()" class="loading">Carregando...</div>
+  
+  <div *ngIf="!isLoading() && reservations().length === 0" class="empty">
+    Nenhuma reserva encontrada.
+  </div>
+
+  <div class="reservation-list" *ngIf="!isLoading()">
+    <div *ngFor="let res of reservations()" class="reservation-card" [ngClass]="{'cancelled': res.status === 'CANCELLED'}">
+      <div class="res-info">
+        <h3>
+          <ng-icon [name]="res.status === 'CANCELLED' ? 'lucideBadgeX' : (res.status === 'BUSY' ? 'lucideBadgeCheck' : 'lucideBadgeAlert')"></ng-icon>
+          Reserva Hotel ID: {{ res.hotelId }}
+        </h3>
+        <p>Quartos: {{ res.roomIds.join(', ') }}</p>
+        <p>Datas: {{ res.startDate | date:'shortDate' }} - {{ res.endDate | date:'shortDate' }}</p>
+        <p>Status: {{ res.status }}</p>
+        <p>Valor Final: R$ {{ res.totalCost | number:'1.2-2' }}</p>
+      </div>
+
+      <div class="res-actions">
+        <button 
+          *ngIf="res.status === 'BUSY'" 
+          [disabled]="!isCancelable(res)"
+          (click)="onCancel(res.id)"
+          class="cancel-btn">
+          {{ isCancelable(res) ? 'Cancelar' : 'Cancelamento indisponível' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

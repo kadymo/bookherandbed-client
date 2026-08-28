@@ -18,4 +18,12 @@ export class ReservationService {
   ): Observable<Reservation> {
     return this.http.post<Reservation>(`${API_URL}/reservation`, reservation);
   }
+
+  getReservationHistory(): Observable<Reservation[]> {
+    return this.http.get<Reservation[]>(`${API_URL}/reservation/history`);
+  }
+
+  cancelReservation(id: string): Observable<void> {
+    return this.http.patch<void>(`${API_URL}/reservation/cancel/${id}`, {});
+  }
 }

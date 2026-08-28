@@ -97,7 +97,9 @@ export class CheckoutComponent implements OnInit {
 
   initForm(): void {
     const user = this.authService.currentUser();
-    const initialPhone = formatPhone(this.bookingDetails?.guestInfo?.phone || '');
+    const initialPhone = formatPhone(
+      this.bookingDetails?.guestInfo?.phone || '',
+    );
     const initialCpf = formatCPF(this.bookingDetails?.guestInfo?.cpf || '');
 
     this.checkoutForm = this.fb.group(
@@ -152,7 +154,10 @@ export class CheckoutComponent implements OnInit {
   isFieldInvalid(fieldName: string): boolean {
     const field = this.checkoutForm.get(fieldName);
     if (!field) return false;
-    return !!(field.invalid && (field.touched || field.dirty || this.isSubmitted()));
+    return !!(
+      field.invalid &&
+      (field.touched || field.dirty || this.isSubmitted())
+    );
   }
 
   isDateRangeInvalid(): boolean {
@@ -214,6 +219,3 @@ export class CheckoutComponent implements OnInit {
     this.router.navigate(['/']);
   }
 }
-
-
-

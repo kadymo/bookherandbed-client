@@ -98,4 +98,3 @@ export class ReservationSummaryComponent implements OnInit {
     });
   }
 }
-
