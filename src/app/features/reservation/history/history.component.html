@@ -23,8 +23,8 @@
             <ng-icon name="lucideHotel"></ng-icon>
           </div>
           <div>
-            <h3 class="res-title">Reserva de Hotel</h3>
-            <span class="res-id">ID: {{ res.id }}</span>
+            <h3 class="res-title">{{ getHotelName(res) }}</h3>
+            <span class="res-id" *ngIf="getReservationId(res)">ID: {{ getReservationId(res) }}</span>
           </div>
         </div>
 
@@ -83,7 +83,7 @@
           <button
             *ngIf="res.status === 'BUSY'"
             [disabled]="!isCancelable(res)"
-            (click)="onCancel(res.id)"
+            (click)="onCancel(getReservationId(res))"
             class="btn-cancel"
             [title]="isCancelable(res) ? 'Solicitar cancelamento da reserva' : 'Cancelamento indisponível (requer mais de 3 dias de antecedência)'"
           >

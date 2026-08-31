@@ -1,10 +1,12 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReservationService } from '../../../core/services/reservation.service';
+import { HotelService } from '../../../core/services/hotel.service';
 import {
   Reservation,
   ReservationStatus,
 } from '../../../core/models/reservation.model';
+import { Hotel } from '../../../core/models/hotel.model';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideCalendar,
@@ -46,16 +48,37 @@ import {
 })
 export class ReservationHistoryComponent implements OnInit {
   private reservationService = inject(ReservationService);
+  private hotelService = inject(HotelService);
 
   reservations = signal<Reservation[]>([]);
+  hotelsMap = new Map<string, string>();
   isLoading = signal(false);
 
   ngOnInit() {
-    this.loadHistory();
+    this.loadHotelsAndHistory();
+  }
+
+  loadHotelsAndHistory() {
+    this.isLoading.set(true);
+
+    // Fetch hotels list to resolve names by hotelId
+    this.hotelService.getHotels().subscribe({
+      next: (hotels) => {
+        hotels.forEach((hotel) => {
+          const key = hotel.id || (hotel as any)._id;
+          if (key) {
+            this.hotelsMap.set(key, hotel.name);
+          }
+        });
+        this.loadHistory();
+      },
+      error: () => {
+        this.loadHistory();
+      },
+    });
   }
 
   loadHistory() {
-    this.isLoading.set(true);
     this.reservationService.getReservationHistory().subscribe({
       next: (data) => {
         this.reservations.set(data);
@@ -63,6 +86,21 @@ export class ReservationHistoryComponent implements OnInit {
       },
       error: () => this.isLoading.set(false),
     });
+  }
+
+  getHotelName(reservation: Reservation): string {
+    if ((reservation as any).hotel?.name) {
+      return (reservation as any).hotel.name;
+    }
+    if (reservation.hotelId && this.hotelsMap.has(reservation.hotelId)) {
+      return this.hotelsMap.get(reservation.hotelId)!;
+    }
+    return 'Reserva de Hotel';
+  }
+
+  getReservationId(reservation: Reservation): string {
+    const id = reservation.id || (reservation as any)._id || '';
+    return id;
   }
 
   isCancelable(reservation: Reservation): boolean {
@@ -79,13 +117,13 @@ export class ReservationHistoryComponent implements OnInit {
   getStatusLabel(status: ReservationStatus | string): string {
     switch (status) {
       case ReservationStatus.BUSY:
-        return 'Reserva Confirmada';
+        return 'CONFIRMADA';
       case ReservationStatus.CANCELLED:
-        return 'Cancelada';
+        return 'CANCELADA';
       case ReservationStatus.FREE:
-        return 'Concluída';
+        return 'CONCLUÍDA';
       default:
-        return status;
+        return (status || '').toUpperCase();
     }
   }
 
