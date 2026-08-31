@@ -13,7 +13,6 @@ export const routes: Routes = [
   { path: 'hotel/:id', component: HomePageComponent },
   { path: 'checkout', component: CheckoutComponent },
   { path: 'reservation-summary', component: ReservationSummaryComponent },
-  { path: '**', redirectTo: '' },
   { path: 'profile', component: ProfileComponent },
   {
     path: 'history',
@@ -22,4 +21,5 @@ export const routes: Routes = [
         (m) => m.ReservationHistoryComponent,
       ),
   },
+  { path: '**', redirectTo: '' },
 ];
