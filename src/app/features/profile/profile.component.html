@@ -39,6 +39,19 @@
           </div>
           <ng-icon name="lucideChevronRight" class="arrow-icon"></ng-icon>
         </button>
+
+        <button
+          type="button"
+          class="menu-item"
+          [class.active]="activeTab() === 'reservations'"
+          (click)="activeTab.set('reservations')"
+        >
+          <div class="menu-item-left">
+            <ng-icon name="lucideCalendar" class="menu-icon"></ng-icon>
+            <span>Minhas Reservas</span>
+          </div>
+          <ng-icon name="lucideChevronRight" class="arrow-icon"></ng-icon>
+        </button>
       </nav>
 
       <div class="sidebar-footer">
@@ -51,79 +64,93 @@
 
     <!-- Main Content Area -->
     <main class="dashboard-main">
-      <header class="content-header">
-        <h1 class="page-title">Meu Perfil</h1>
-        <p class="page-subtitle">Visualize e acompanhe os dados da sua conta cadastrada na plataforma.</p>
-      </header>
+      <!-- Profile Tab View -->
+      <ng-container *ngIf="activeTab() === 'profile'">
+        <header class="content-header">
+          <h1 class="page-title">Meu Perfil</h1>
+          <p class="page-subtitle">Visualize e acompanhe os dados da sua conta cadastrada na plataforma.</p>
+        </header>
 
-      <!-- Profile View Section -->
-      <div class="profile-cards-grid">
-        <!-- Personal Information Card -->
-        <section class="profile-card">
-          <div class="card-header">
-            <div class="header-title font-bold">
-              <ng-icon name="lucideUser" class="card-header-icon"></ng-icon>
-              <h2>Informações Pessoais</h2>
+        <div class="profile-cards-grid">
+          <!-- Personal Information Card -->
+          <section class="profile-card">
+            <div class="card-header">
+              <div class="header-title font-bold">
+                <ng-icon name="lucideUser" class="card-header-icon"></ng-icon>
+                <h2>Informações Pessoais</h2>
+              </div>
+              <span class="status-badge">
+                <ng-icon name="lucideCircleCheck"></ng-icon> Conta Ativa
+              </span>
             </div>
-            <span class="status-badge">
-              <ng-icon name="lucideCircleCheck"></ng-icon> Conta Ativa
-            </span>
-          </div>
 
-          <div class="card-body">
-            <div class="info-grid">
-              <div class="info-group">
-                <label>Nome de Usuário</label>
-                <div class="info-box">
-                  <ng-icon name="lucideUser" class="box-icon"></ng-icon>
-                  <span>{{ currentUser()?.username }}</span>
+            <div class="card-body">
+              <div class="info-grid">
+                <div class="info-group">
+                  <label>Nome de Usuário</label>
+                  <div class="info-box">
+                    <ng-icon name="lucideUser" class="box-icon"></ng-icon>
+                    <span>{{ currentUser()?.username }}</span>
+                  </div>
+                </div>
+
+                <div class="info-group">
+                  <label>E-mail de Cadastro</label>
+                  <div class="info-box">
+                    <ng-icon name="lucideMail" class="box-icon"></ng-icon>
+                    <span>{{ currentUser()?.email }}</span>
+                  </div>
+                </div>
+
+                <div class="info-group">
+                  <label>Tipo de Perfil</label>
+                  <div class="info-box">
+                    <ng-icon name="lucideShieldCheck" class="box-icon"></ng-icon>
+                    <span>{{ currentUser()?.role === 'admin' ? 'Administrador do Sistema' : 'Hóspede Registrado' }}</span>
+                  </div>
                 </div>
               </div>
+            </div>
+          </section>
 
-              <div class="info-group">
-                <label>E-mail de Cadastro</label>
-                <div class="info-box">
-                  <ng-icon name="lucideMail" class="box-icon"></ng-icon>
-                  <span>{{ currentUser()?.email }}</span>
-                </div>
-              </div>
-
-              <div class="info-group">
-                <label>Tipo de Perfil</label>
-                <div class="info-box">
-                  <ng-icon name="lucideShieldCheck" class="box-icon"></ng-icon>
-                  <span>{{ currentUser()?.role === 'admin' ? 'Administrador do Sistema' : 'Hóspede Registrado' }}</span>
-                </div>
+          <!-- Security & Account Card -->
+          <section class="profile-card">
+            <div class="card-header">
+              <div class="header-title">
+                <ng-icon name="lucideShieldCheck" class="card-header-icon"></ng-icon>
+                <h2>Segurança e Autenticação</h2>
               </div>
             </div>
-          </div>
-        </section>
 
-        <!-- Security & Account Card -->
-        <section class="profile-card">
-          <div class="card-header">
-            <div class="header-title">
-              <ng-icon name="lucideShieldCheck" class="card-header-icon"></ng-icon>
-              <h2>Segurança e Autenticação</h2>
+            <div class="card-body">
+              <p class="security-desc">Sua conta está autenticada de forma segura na sessão atual.</p>
+
+              <div class="action-buttons-row">
+                <button type="button" class="btn-secondary" (click)="goToHome()">
+                  <ng-icon name="lucideHotel"></ng-icon>
+                  <span>Explorar Hotéis</span>
+                </button>
+                <button type="button" class="btn-logout-danger" (click)="logout()">
+                  <ng-icon name="lucideLogOut"></ng-icon>
+                  <span>Sair da Conta</span>
+                </button>
+              </div>
             </div>
-          </div>
+          </section>
+        </div>
+      </ng-container>
 
-          <div class="card-body">
-            <p class="security-desc">Sua conta está autenticada de forma segura na sessão atual.</p>
+      <!-- Reservations Tab View -->
+      <ng-container *ngIf="activeTab() === 'reservations'">
+        <header class="content-header">
+          <h1 class="page-title">Minhas Reservas</h1>
+          <p class="page-subtitle">Acompanhe seu histórico de reservas e solicitações de cancelamento.</p>
+        </header>
 
-            <div class="action-buttons-row">
-              <button type="button" class="btn-secondary" (click)="goToHome()">
-                <ng-icon name="lucideHotel"></ng-icon>
-                <span>Explorar Hotéis</span>
-              </button>
-              <button type="button" class="btn-logout-danger" (click)="logout()">
-                <ng-icon name="lucideLogOut"></ng-icon>
-                <span>Sair da Conta</span>
-              </button>
-            </div>
-          </div>
-        </section>
-      </div>
+        <div class="reservations-tab-content">
+          <app-reservation-history></app-reservation-history>
+        </div>
+      </ng-container>
     </main>
   </div>
 
