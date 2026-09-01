@@ -16,8 +16,7 @@
             <div class="user-avatar">
               <ng-icon name="lucideUser"></ng-icon>
             </div>
-            <a routerLink="/history" class="history-link">Minhas Reservas</a>
-          <span class="user-greeting">Olá, <strong>{{ currentUser()?.username }}</strong></span>
+            <span class="user-greeting">Olá, <strong>{{ currentUser()?.username }}</strong></span>
           </a>
           <button class="logout-btn" (click)="logout()" type="button" title="Sair">
             <ng-icon name="lucideLogOut"></ng-icon>

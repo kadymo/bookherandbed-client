@@ -1,33 +1,95 @@
 <div class="history-container">
-  <h1>Meu Histórico de Reservas</h1>
-  
-  <div *ngIf="isLoading()" class="loading">Carregando...</div>
-  
-  <div *ngIf="!isLoading() && reservations().length === 0" class="empty">
-    Nenhuma reserva encontrada.
+  <div *ngIf="isLoading()" class="loading-box">
+    <ng-icon name="lucideLoader" class="spin-icon"></ng-icon>
+    <span>Carregando seu histórico de reservas...</span>
   </div>
 
-  <div class="reservation-list" *ngIf="!isLoading()">
-    <div *ngFor="let res of reservations()" class="reservation-card" [ngClass]="{'cancelled': res.status === 'CANCELLED'}">
-      <div class="res-info">
-        <h3>
-          <ng-icon [name]="res.status === 'CANCELLED' ? 'lucideBadgeX' : (res.status === 'BUSY' ? 'lucideBadgeCheck' : 'lucideBadgeAlert')"></ng-icon>
-          Reserva Hotel ID: {{ res.hotelId }}
-        </h3>
-        <p>Quartos: {{ res.roomIds.join(', ') }}</p>
-        <p>Datas: {{ res.startDate | date:'shortDate' }} - {{ res.endDate | date:'shortDate' }}</p>
-        <p>Status: {{ res.status }}</p>
-        <p>Valor Final: R$ {{ res.totalCost | number:'1.2-2' }}</p>
+  <div *ngIf="!isLoading() && reservations().length === 0" class="empty-state-card">
+    <ng-icon name="lucideCalendar" class="empty-icon"></ng-icon>
+    <h3>Nenhuma reserva encontrada</h3>
+    <p>Você ainda não realizou nenhuma reserva na plataforma.</p>
+  </div>
+
+  <div class="reservation-list" *ngIf="!isLoading() && reservations().length > 0">
+    <div
+      *ngFor="let res of reservations()"
+      class="reservation-card"
+      [class.is-cancelled]="res.status === 'CANCELLED'"
+      [class.is-confirmed]="res.status === 'BUSY'"
+    >
+      <div class="card-header">
+        <div class="hotel-info">
+          <div class="hotel-icon-badge">
+            <ng-icon name="lucideHotel"></ng-icon>
+          </div>
+          <div>
+            <h3 class="res-title">{{ getHotelName(res) }}</h3>
+            <span class="res-id" *ngIf="getReservationId(res)">ID: {{ getReservationId(res) }}</span>
+          </div>
+        </div>
+
+        <div
+          class="status-badge"
+          [class.badge-confirmed]="res.status === 'BUSY'"
+          [class.badge-cancelled]="res.status === 'CANCELLED'"
+        >
+          <ng-icon
+            [name]="res.status === 'CANCELLED' ? 'lucideCircleX' : 'lucideCircleCheck'"
+            class="status-icon"
+          ></ng-icon>
+          <span>{{ getStatusLabel(res.status) }}</span>
+        </div>
       </div>
 
-      <div class="res-actions">
-        <button 
-          *ngIf="res.status === 'BUSY'" 
-          [disabled]="!isCancelable(res)"
-          (click)="onCancel(res.id)"
-          class="cancel-btn">
-          {{ isCancelable(res) ? 'Cancelar' : 'Cancelamento indisponível' }}
-        </button>
+      <div class="divider"></div>
+
+      <div class="card-body grid-3">
+        <div class="info-group">
+          <span class="info-label">Período da Reserva</span>
+          <div class="info-val">
+            <ng-icon name="lucideCalendar" class="val-icon"></ng-icon>
+            <span>{{ res.startDate | date:'dd/MM/yyyy' }} até {{ res.endDate | date:'dd/MM/yyyy' }}</span>
+          </div>
+        </div>
+
+        <div class="info-group">
+          <span class="info-label">Hóspedes</span>
+          <div class="info-val">
+            <ng-icon name="lucideUsers" class="val-icon"></ng-icon>
+            <span>
+              {{ res.adultCount || '1' }} Adulto(s)<span *ngIf="res.childCount">, {{ res.childCount }} Criança(s)</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="info-group">
+          <span class="info-label">Acomodações</span>
+          <div class="info-val">
+            <ng-icon name="lucideHotel" class="val-icon"></ng-icon>
+            <span>{{ res.roomIds.length }} {{ res.roomIds.length === 1 ? 'quarto' : 'quartos' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="card-footer">
+        <div class="price-container">
+          <span class="price-label">Valor Total Pago</span>
+          <span class="price-value">R$ {{ res.totalCost | number:'1.2-2' }}</span>
+        </div>
+
+        <div class="actions-container">
+          <button
+            *ngIf="res.status === 'BUSY'"
+            [disabled]="!isCancelable(res)"
+            (click)="onCancel(getReservationId(res))"
+            class="btn-cancel"
+            [title]="isCancelable(res) ? 'Solicitar cancelamento da reserva' : 'Cancelamento indisponível (requer mais de 3 dias de antecedência)'"
+          >
+            <span>{{ isCancelable(res) ? 'Cancelar Reserva' : 'Cancelamento Indisponível' }}</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>

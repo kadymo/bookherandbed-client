@@ -1,37 +1,105 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReservationService } from '../../../core/services/reservation.service';
-import { Reservation, ReservationStatus } from '../../../core/models/reservation.model';
+import { HotelService } from '../../../core/services/hotel.service';
+import {
+  Reservation,
+  ReservationStatus,
+} from '../../../core/models/reservation.model';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideBadgeAlert, lucideBadgeCheck, lucideBadgeX } from '@ng-icons/lucide';
+import {
+  lucideCalendar,
+  lucideUsers,
+  lucideHotel,
+  lucideShieldCheck,
+  lucideCircleAlert,
+  lucideCircleCheck,
+  lucideCircleX,
+  lucideLoader,
+  lucideCreditCard,
+  lucideBadgeAlert,
+  lucideBadgeCheck,
+  lucideBadgeX,
+} from '@ng-icons/lucide';
 
 @Component({
   selector: 'app-reservation-history',
   standalone: true,
   imports: [CommonModule, NgIcon],
-  providers: [provideIcons({ lucideBadgeAlert, lucideBadgeCheck, lucideBadgeX })],
+  providers: [
+    provideIcons({
+      lucideCalendar,
+      lucideUsers,
+      lucideHotel,
+      lucideShieldCheck,
+      lucideCircleAlert,
+      lucideCircleCheck,
+      lucideCircleX,
+      lucideLoader,
+      lucideCreditCard,
+      lucideBadgeAlert,
+      lucideBadgeCheck,
+      lucideBadgeX,
+    }),
+  ],
   templateUrl: './history.component.html',
-  styleUrl: './history.component.css'
+  styleUrl: './history.component.css',
 })
 export class ReservationHistoryComponent implements OnInit {
   private reservationService = inject(ReservationService);
+  private hotelService = inject(HotelService);
 
   reservations = signal<Reservation[]>([]);
+  hotelsMap = new Map<string, string>();
   isLoading = signal(false);
 
   ngOnInit() {
-    this.loadHistory();
+    this.loadHotelsAndHistory();
+  }
+
+  loadHotelsAndHistory() {
+    this.isLoading.set(true);
+
+    // Fetch hotels list to resolve names by hotelId
+    this.hotelService.getHotels().subscribe({
+      next: (hotels) => {
+        hotels.forEach((hotel) => {
+          const key = hotel.id || (hotel as any)._id;
+          if (key) {
+            this.hotelsMap.set(key, hotel.name);
+          }
+        });
+        this.loadHistory();
+      },
+      error: () => {
+        this.loadHistory();
+      },
+    });
   }
 
   loadHistory() {
-    this.isLoading.set(true);
     this.reservationService.getReservationHistory().subscribe({
       next: (data) => {
         this.reservations.set(data);
         this.isLoading.set(false);
       },
-      error: () => this.isLoading.set(false)
+      error: () => this.isLoading.set(false),
     });
+  }
+
+  getHotelName(reservation: Reservation): string {
+    if ((reservation as any).hotel?.name) {
+      return (reservation as any).hotel.name;
+    }
+    if (reservation.hotelId && this.hotelsMap.has(reservation.hotelId)) {
+      return this.hotelsMap.get(reservation.hotelId)!;
+    }
+    return 'Reserva de Hotel';
+  }
+
+  getReservationId(reservation: Reservation): string {
+    const id = reservation.id || (reservation as any)._id || '';
+    return id;
   }
 
   isCancelable(reservation: Reservation): boolean {
@@ -39,9 +107,23 @@ export class ReservationHistoryComponent implements OnInit {
 
     const now = new Date();
     const startDate = new Date(reservation.startDate);
-    const diffInDays = (startDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24);
+    const diffInDays =
+      (startDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24);
 
     return diffInDays > 3;
+  }
+
+  getStatusLabel(status: ReservationStatus | string): string {
+    switch (status) {
+      case ReservationStatus.BUSY:
+        return 'CONFIRMADA';
+      case ReservationStatus.CANCELLED:
+        return 'CANCELADA';
+      case ReservationStatus.FREE:
+        return 'CONCLUÍDA';
+      default:
+        return (status || '').toUpperCase();
+    }
   }
 
   onCancel(id: string) {
@@ -49,7 +131,7 @@ export class ReservationHistoryComponent implements OnInit {
 
     this.reservationService.cancelReservation(id).subscribe({
       next: () => this.loadHistory(),
-      error: (err) => alert(err.error?.message || 'Erro ao cancelar.')
+      error: (err) => alert(err.error?.message || 'Erro ao cancelar.'),
     });
   }
 }
