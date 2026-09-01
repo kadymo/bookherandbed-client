@@ -2,12 +2,13 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { FilterHotelParams, Hotel } from '../models/hotel.model';
+import { API_URL } from '../constants/api.constants';
 
 @Injectable({
   providedIn: 'root',
 })
 export class HotelService {
-  private apiUrl = 'http://localhost:3000/hotels';
+  private apiUrl = `${API_URL}/hotels`;
 
   constructor(private http: HttpClient) {}
 
