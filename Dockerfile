@@ -27,6 +27,7 @@ RUN npm ci --only=production
 COPY --from=build /app/dist ./dist
 
 # Expose port
+ENV PORT=4200
 EXPOSE 4200
 
 # Start command
