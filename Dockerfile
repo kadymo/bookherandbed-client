@@ -15,20 +15,16 @@ COPY . .
 RUN npm run build
 
 # Production stage
-FROM node:22-alpine AS prod
+FROM nginx:alpine AS prod
 
-WORKDIR /app
+# Copy custom Nginx configuration for Angular routing
+COPY default.conf /etc/nginx/conf.d/default.conf
 
-# Install production dependencies only
-COPY package*.json ./
-RUN npm ci --only=production --ignore-scripts
-
-# Copy built assets
-COPY --from=build /app/dist ./dist
+# Copy built static assets
+COPY --from=build /app/dist/client/browser /usr/share/nginx/html
 
 # Expose port
-ENV PORT=4200
 EXPOSE 4200
 
-# Start command
-CMD ["node", "dist/client/server/server.mjs"]
+# Start Nginx
+CMD ["nginx", "-g", "daemon off;"]
