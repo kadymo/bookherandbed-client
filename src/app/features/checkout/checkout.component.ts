@@ -135,6 +135,46 @@ export class CheckoutComponent implements OnInit {
       },
       { validators: dateRangeValidator() },
     );
+
+    this.updateBookingDetailsFromForm();
+    this.checkoutForm.valueChanges.subscribe(() => {
+      this.updateBookingDetailsFromForm();
+    });
+  }
+
+  updateBookingDetailsFromForm(): void {
+    if (!this.bookingDetails) return;
+
+    const checkIn = this.checkoutForm.get('checkIn')?.value || '';
+    const checkOut = this.checkoutForm.get('checkOut')?.value || '';
+    const adults = Number(this.checkoutForm.get('adults')?.value) || 1;
+    const children = Number(this.checkoutForm.get('children')?.value) || 0;
+
+    let nights = this.bookingDetails.nights;
+    if (checkIn && checkOut) {
+      const inDate = new Date(checkIn);
+      const outDate = new Date(checkOut);
+      if (!isNaN(inDate.getTime()) && !isNaN(outDate.getTime()) && outDate > inDate) {
+        const diffTime = Math.abs(outDate.getTime() - inDate.getTime());
+        nights = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      }
+    }
+
+    const pricePerNightSum = this.bookingDetails.selectedRooms.reduce(
+      (sum, room) => sum + room.pricePerNight,
+      0,
+    );
+    const totalPrice = pricePerNightSum * (nights || 1);
+
+    this.bookingDetails = {
+      ...this.bookingDetails,
+      checkIn,
+      checkOut,
+      adults,
+      children,
+      nights,
+      totalPrice,
+    };
   }
 
   onPhoneInput(event: Event): void {
@@ -203,11 +243,12 @@ export class CheckoutComponent implements OnInit {
 
     this.errorMessage.set(null);
 
-    const bookingDetails = this.bookingStateService.getBookingDetails();
-    if (!bookingDetails) return;
+    this.updateBookingDetailsFromForm();
+
+    if (!this.bookingDetails) return;
 
     this.bookingStateService.setBookingDetails({
-      ...bookingDetails,
+      ...this.bookingDetails,
       guestInfo: this.checkoutForm.value,
     });
 
