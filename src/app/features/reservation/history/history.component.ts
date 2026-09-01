@@ -6,7 +6,6 @@ import {
   Reservation,
   ReservationStatus,
 } from '../../../core/models/reservation.model';
-import { Hotel } from '../../../core/models/hotel.model';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideCalendar,
