@@ -78,7 +78,8 @@ export class HomePageComponent implements OnInit {
           this.selectedHotel = h;
         });
 
-        this.roomService.getRoomsByHotelId(hotelId).pipe(
+        const { checkIn, checkOut } = this.filterForm?.value || {};
+        this.roomService.getRoomsByHotelId(hotelId, checkIn, checkOut).pipe(
           catchError((err) => {
             console.error('Erro ao carregar quartos do hotel:', err);
             return of([]);

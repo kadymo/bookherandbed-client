@@ -20,7 +20,9 @@ import {
   formatPhone,
 } from '../../features/reservation/reservation.validators';
 import { ReservationService } from '../../core/services/reservation.service';
+import { RoomService } from '../../core/services/room.service';
 import { AuthService } from '../../core/services/auth.service';
+import { Room } from '../../core/models/room.model';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideArrowLeft,
@@ -63,6 +65,7 @@ export class CheckoutComponent implements OnInit {
   private fb = inject(FormBuilder);
   private bookingStateService = inject(BookingStateService);
   private reservationService = inject(ReservationService);
+  private roomService = inject(RoomService);
   public authService = inject(AuthService);
 
   bookingDetails: BookingDetails | null = null;
@@ -175,6 +178,33 @@ export class CheckoutComponent implements OnInit {
       nights,
       totalPrice,
     };
+
+    if (checkIn && checkOut && this.bookingDetails.hotel?.id) {
+      const inDate = new Date(checkIn);
+      const outDate = new Date(checkOut);
+      if (!isNaN(inDate.getTime()) && !isNaN(outDate.getTime()) && outDate > inDate) {
+        this.roomService
+          .getRoomsByHotelId(this.bookingDetails.hotel.id, checkIn, checkOut)
+          .subscribe({
+            next: (availableRooms: Room[]) => {
+              const availableIds = new Set(availableRooms.map((r) => r.id));
+              const hasOccupiedRoom = this.bookingDetails?.selectedRooms.some(
+                (room) => !availableIds.has(room.id),
+              );
+              if (hasOccupiedRoom) {
+                this.errorMessage.set(
+                  'Um ou mais quartos selecionados já possuem reserva para as datas informadas.',
+                );
+              } else if (
+                this.errorMessage() ===
+                'Um ou mais quartos selecionados já possuem reserva para as datas informadas.'
+              ) {
+                this.errorMessage.set(null);
+              }
+            },
+          });
+      }
+    }
   }
 
   onPhoneInput(event: Event): void {
@@ -241,7 +271,9 @@ export class CheckoutComponent implements OnInit {
       return;
     }
 
-    this.errorMessage.set(null);
+    if (this.errorMessage()) {
+      return;
+    }
 
     this.updateBookingDetailsFromForm();
 

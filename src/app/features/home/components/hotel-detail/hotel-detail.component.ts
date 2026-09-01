@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { Hotel } from '../../../../core/models/hotel.model';
 import { Room, RoomType } from '../../../../core/models/room.model';
 import { BookingStateService } from '../../../../core/services/booking-state.service';
+import { RoomService } from '../../../../core/services/room.service';
 import { PromotionBadgeComponent } from '../promotion-badge/promotion-badge.component';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -52,6 +53,7 @@ export class HotelDetailComponent implements OnInit, OnChanges {
 
   private router = inject(Router);
   private bookingStateService = inject(BookingStateService);
+  private roomService = inject(RoomService);
 
   // Form Filter Fields
   filterCheckIn: string = '';
@@ -172,6 +174,22 @@ export class HotelDetailComponent implements OnInit, OnChanges {
     this.appliedChildren = Number(this.filterChildren) || 0;
 
     this.isFilterApplied = true;
+
+    if (this.hotel?.id) {
+      this.roomService
+        .getRoomsByHotelId(
+          this.hotel.id,
+          this.appliedCheckIn,
+          this.appliedCheckOut,
+        )
+        .subscribe({
+          next: (rooms: Room[]) => {
+            this.rooms = rooms;
+            this.selectedRooms = [];
+            this.bookingStateService.clearBookingDetails();
+          },
+        });
+    }
   }
 
   clearRoomFilter(): void {
@@ -184,6 +202,14 @@ export class HotelDetailComponent implements OnInit, OnChanges {
     this.selectedRooms = [];
     this.filterErrorMessage = null;
     this.bookingStateService.clearBookingDetails();
+
+    if (this.hotel?.id) {
+      this.roomService.getRoomsByHotelId(this.hotel.id).subscribe({
+        next: (rooms: Room[]) => {
+          this.rooms = rooms;
+        },
+      });
+    }
   }
 
   get displayedRooms(): Room[] {
