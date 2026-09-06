@@ -120,6 +120,10 @@ export class HotelDetailComponent implements OnInit, OnChanges {
     }
   }
 
+  // Image Gallery State
+  selectedHotelImageIndex: number = 0;
+  selectedRoomImageIndexes: Record<string, number> = {};
+
   get hotelAmenities(): string[] {
     return this.hotel?.amenities || [];
   }
@@ -129,11 +133,34 @@ export class HotelDetailComponent implements OnInit, OnChanges {
   }
 
   get hotelImageUrl(): string {
-    return this.hotel?.images?.[0] || '';
+    if (this.hotel?.images && this.hotel.images.length > 0) {
+      const idx =
+        this.selectedHotelImageIndex < this.hotel.images.length
+          ? this.selectedHotelImageIndex
+          : 0;
+      return this.hotel.images[idx];
+    }
+    return '';
+  }
+
+  selectHotelImage(index: number): void {
+    this.selectedHotelImageIndex = index;
   }
 
   getRoomImageUrl(room: Room): string {
-    return room?.images?.[0] || '';
+    if (room?.images && room.images.length > 0) {
+      const idx = this.getRoomImageIndex(room);
+      return room.images[idx < room.images.length ? idx : 0];
+    }
+    return '';
+  }
+
+  getRoomImageIndex(room: Room): number {
+    return this.selectedRoomImageIndexes[room.id] || 0;
+  }
+
+  selectRoomImage(room: Room, index: number): void {
+    this.selectedRoomImageIndexes[room.id] = index;
   }
 
   formatRoomType(type: RoomType): string {

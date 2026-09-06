@@ -10,6 +10,17 @@
   <section class="wireframe-card hotel-overview-card">
     <div class="hotel-image-col" *ngIf="hotelImageUrl">
       <img [src]="hotelImageUrl" [alt]="hotel.name" class="hotel-main-img" />
+      <div class="hotel-thumbnails-grid" *ngIf="hotel.images && hotel.images.length > 1">
+        @for (img of hotel.images; track $index) {
+        <img
+          [src]="img"
+          [alt]="hotel.name"
+          class="hotel-thumb-item"
+          [class.active-thumb]="$index === selectedHotelImageIndex"
+          (click)="selectHotelImage($index)"
+        />
+        }
+      </div>
     </div>
 
     <div class="hotel-info-col">
@@ -165,6 +176,17 @@
     <div class="wireframe-card room-card" [class.selected-card]="isRoomSelected(room)">
       <div class="room-image-col" *ngIf="getRoomImageUrl(room)">
         <img [src]="getRoomImageUrl(room)" [alt]="room.name" class="room-thumb-img" />
+        <div class="room-thumbnails-grid" *ngIf="room.images && room.images.length > 1">
+          @for (img of room.images; track $index) {
+          <img
+            [src]="img"
+            [alt]="room.name"
+            class="room-thumb-item"
+            [class.active-thumb]="$index === getRoomImageIndex(room)"
+            (click)="selectRoomImage(room, $index)"
+          />
+          }
+        </div>
       </div>
 
       <div class="room-info-col">
