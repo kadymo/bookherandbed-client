@@ -20,7 +20,7 @@ import {
   lucideSlidersHorizontal,
   lucideDollarSign
 } from '@ng-icons/lucide';
-import { catchError, of } from 'rxjs';
+import { catchError, debounceTime, of } from 'rxjs';
 
 @Component({
   selector: 'app-home-page',
@@ -103,6 +103,12 @@ export class HomePageComponent implements OnInit {
       children: [''],
       maxPrice: ['']
     });
+
+    this.filterForm.valueChanges
+      .pipe(debounceTime(350))
+      .subscribe(() => {
+        this.onSearch();
+      });
   }
 
   loadHotels(filters?: FilterHotelParams) {

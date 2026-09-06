@@ -169,11 +169,29 @@
   </section>
 
   <!-- Rooms List Section -->
-  <section class="rooms-section" *ngIf="displayedRooms.length > 0">
+  <section class="rooms-section">
     <h2 class="section-title">Quartos disponíveis</h2>
 
-    @for (room of displayedRooms; track room.id) {
-    <div class="wireframe-card room-card" [class.selected-card]="isRoomSelected(room)">
+    <!-- Skeleton Loading State for Rooms -->
+    <div *ngIf="isLoadingRooms" class="rooms-skeleton-list">
+      <div *ngFor="let item of [1, 2, 3]" class="wireframe-card room-skeleton-card">
+        <div class="skeleton-room-img"></div>
+        <div class="skeleton-room-info">
+          <div class="skeleton-line skeleton-title"></div>
+          <div class="skeleton-line skeleton-text"></div>
+          <div class="skeleton-line skeleton-text short"></div>
+        </div>
+        <div class="skeleton-room-price">
+          <div class="skeleton-line skeleton-price-val"></div>
+          <div class="skeleton-line skeleton-btn-val"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loaded Rooms List -->
+    <ng-container *ngIf="!isLoadingRooms && displayedRooms.length > 0">
+      @for (room of displayedRooms; track room.id) {
+      <div class="wireframe-card room-card" [class.selected-card]="isRoomSelected(room)">
       <div class="room-image-col" *ngIf="getRoomImageUrl(room)">
         <img [src]="getRoomImageUrl(room)" [alt]="room.name" class="room-thumb-img" />
         <div class="room-thumbnails-grid" *ngIf="room.images && room.images.length > 1">
@@ -262,6 +280,7 @@
       </div>
     </div>
     }
+    </ng-container>
   </section>
 
   <!-- Modal Notice: Must apply filters first -->

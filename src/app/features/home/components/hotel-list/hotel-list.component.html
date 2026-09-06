@@ -1,11 +1,28 @@
-<div class="hotel-grid">
-  <app-hotel-card
-    *ngFor="let hotel of hotels"
-    [hotel]="hotel"
-    (hotelSelected)="onHotelSelected($event)">
-  </app-hotel-card>
+<div *ngIf="isLoading" class="hotel-grid">
+  <div *ngFor="let item of [1, 2, 3, 4, 5, 6]" class="hotel-skeleton-card">
+    <div class="skeleton-img"></div>
+    <div class="skeleton-body">
+      <div class="skeleton-line skeleton-title"></div>
+      <div class="skeleton-line skeleton-text"></div>
+      <div class="skeleton-line skeleton-text short"></div>
+      <div class="skeleton-footer">
+        <div class="skeleton-line skeleton-price"></div>
+        <div class="skeleton-line skeleton-btn"></div>
+      </div>
+    </div>
+  </div>
 </div>
 
-<div *ngIf="hotels.length === 0" class="no-results">
-  <p>Nenhum hotel encontrado no momento.</p>
-</div>
+<ng-container *ngIf="!isLoading">
+  <div class="hotel-grid" *ngIf="hotels.length > 0">
+    <app-hotel-card
+      *ngFor="let hotel of hotels"
+      [hotel]="hotel"
+      (hotelSelected)="onHotelSelected($event)">
+    </app-hotel-card>
+  </div>
+
+  <div *ngIf="hotels.length === 0" class="no-results">
+    <p>Nenhum hotel encontrado no momento.</p>
+  </div>
+</ng-container>

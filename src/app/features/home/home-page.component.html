@@ -13,8 +13,7 @@
                 <label for="searchQuery">Aonde você quer ir?</label>
                 <div class="input-with-icon">
                   <ng-icon name="lucideSearch" class="field-icon"></ng-icon>
-                  <input id="searchQuery" type="text" formControlName="query" placeholder="Nome do hotel..."
-                    (input)="onSearch()" />
+                  <input id="searchQuery" type="text" formControlName="query" placeholder="Nome do hotel..." />
                 </div>
               </div>
             </div>
@@ -24,7 +23,7 @@
                 <label for="checkIn">Check-in</label>
                 <div class="input-with-icon">
                   <ng-icon name="lucideCalendar" class="field-icon"></ng-icon>
-                  <input id="checkIn" type="date" formControlName="checkIn" (change)="onSearch()" />
+                  <input id="checkIn" type="date" formControlName="checkIn" />
                 </div>
               </div>
 
@@ -32,7 +31,7 @@
                 <label for="checkOut">Check-out</label>
                 <div class="input-with-icon">
                   <ng-icon name="lucideCalendar" class="field-icon"></ng-icon>
-                  <input id="checkOut" type="date" formControlName="checkOut" (change)="onSearch()" />
+                  <input id="checkOut" type="date" formControlName="checkOut" />
                 </div>
               </div>
 
@@ -40,7 +39,7 @@
                 <label for="adults">Adultos</label>
                 <div class="input-with-icon">
                   <ng-icon name="lucideUser" class="field-icon"></ng-icon>
-                  <select id="adults" formControlName="adults" (change)="onSearch()">
+                  <select id="adults" formControlName="adults">
                     <option value="">Qualquer quantidade</option>
                     <option value="1">1 Adulto</option>
                     <option value="2">2 Adultos</option>
@@ -54,7 +53,7 @@
                 <label for="children">Crianças</label>
                 <div class="input-with-icon">
                   <ng-icon name="lucideUsers" class="field-icon"></ng-icon>
-                  <select id="children" formControlName="children" (change)="onSearch()">
+                  <select id="children" formControlName="children">
                     <option value="">Qualquer quantidade</option>
                     <option value="0">Sem crianças</option>
                     <option value="1">1 Criança</option>
@@ -68,8 +67,7 @@
                 <label for="maxPrice">Preço máximo (R$)</label>
                 <div class="input-with-icon">
                   <ng-icon name="lucideDollarSign" class="field-icon"></ng-icon>
-                  <input id="maxPrice" type="number" formControlName="maxPrice" placeholder="Ex: 500"
-                    (input)="onSearch()" />
+                  <input id="maxPrice" type="number" formControlName="maxPrice" placeholder="Ex: 500" />
                 </div>
               </div>
             </div>
@@ -98,7 +96,7 @@
     </div>
 
     <ng-template #listView>
-      <app-hotel-list [hotels]="filteredHotels" (hotelSelected)="onHotelSelected($event)">
+      <app-hotel-list [hotels]="filteredHotels" [isLoading]="isLoading()" (hotelSelected)="onHotelSelected($event)">
       </app-hotel-list>
 
       @if (hasActiveFilter() && filteredHotels.length === 0) {

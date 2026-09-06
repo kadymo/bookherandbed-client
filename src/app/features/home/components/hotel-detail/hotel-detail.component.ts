@@ -78,6 +78,9 @@ export class HotelDetailComponent implements OnInit, OnChanges {
   // Room Selection State
   selectedRooms: Room[] = [];
 
+  // Loading State for Rooms
+  isLoadingRooms: boolean = false;
+
   // Modal
   showNoticeModal: boolean = false;
   filterErrorMessage: string | null = null;
@@ -209,6 +212,7 @@ export class HotelDetailComponent implements OnInit, OnChanges {
     this.isFilterApplied = true;
 
     if (this.hotel?.id) {
+      this.isLoadingRooms = true;
       this.roomService
         .getRoomsByHotelId(
           this.hotel.id,
@@ -220,6 +224,10 @@ export class HotelDetailComponent implements OnInit, OnChanges {
             this.rooms = rooms;
             this.selectedRooms = [];
             this.bookingStateService.clearBookingDetails();
+            this.isLoadingRooms = false;
+          },
+          error: () => {
+            this.isLoadingRooms = false;
           },
         });
     }
@@ -237,9 +245,14 @@ export class HotelDetailComponent implements OnInit, OnChanges {
     this.bookingStateService.clearBookingDetails();
 
     if (this.hotel?.id) {
+      this.isLoadingRooms = true;
       this.roomService.getRoomsByHotelId(this.hotel.id).subscribe({
         next: (rooms: Room[]) => {
           this.rooms = rooms;
+          this.isLoadingRooms = false;
+        },
+        error: () => {
+          this.isLoadingRooms = false;
         },
       });
     }
