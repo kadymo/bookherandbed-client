@@ -20,6 +20,7 @@ import {
   lucideCreditCard,
   lucideShieldCheck,
   lucideCircleAlert,
+  lucideTag,
 } from '@ng-icons/lucide';
 
 @Component({
@@ -39,6 +40,7 @@ import {
       lucideCreditCard,
       lucideShieldCheck,
       lucideCircleAlert,
+      lucideTag,
     }),
   ],
   templateUrl: './reservation-summary.component.html',
@@ -71,15 +73,17 @@ export class ReservationSummaryComponent implements OnInit {
     this.isLoading.set(true);
     this.errorMessage.set(null);
 
+    const childrenCount = details.childrenUnder5Count ?? details.children ?? 0;
     const reservationRequest = {
       userId: user.id,
       hotelId: details.hotel.id,
       roomIds: details.selectedRooms.map((r) => r.id),
       startDate: details.checkIn,
       endDate: details.checkOut,
-      baseCost: details.totalPrice,
+      baseCost: details.baseCost || details.totalPrice,
       adultCount: details.adults.toString(),
-      childCount: details.children.toString(),
+      childrenUnder5Count: childrenCount,
+      childCount: childrenCount.toString(),
     };
 
     this.reservationService.createReservation(reservationRequest).subscribe({

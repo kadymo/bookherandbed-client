@@ -207,6 +207,22 @@
   color: var(--text-muted);
 }
 
+.discount-row {
+  color: #34d399;
+  font-weight: 600;
+}
+
+.discount-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.discount-amount {
+  color: #34d399;
+  font-weight: 700;
+}
+
 .divider {
   height: 1px;
   background: var(--color-border);

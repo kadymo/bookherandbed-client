@@ -76,7 +76,7 @@
           <div class="info-item">
             <span class="info-label">Permanência & Hóspedes</span>
             <span class="info-value">
-              {{ bookingDetails()!.nights }} {{ bookingDetails()!.nights === 1 ? 'diária' : 'diárias' }} ({{ bookingDetails()!.adults }} Adulto(s)<span *ngIf="bookingDetails()!.children">, {{ bookingDetails()!.children }} Criança(s)</span>)
+              {{ bookingDetails()!.nights }} {{ bookingDetails()!.nights === 1 ? 'diária' : 'diárias' }} ({{ bookingDetails()!.adults }} Adulto(s)<span *ngIf="bookingDetails()!.childrenUnder5Count">, {{ bookingDetails()!.childrenUnder5Count }} Criança(s) (&lt; 5 anos)</span>)
             </span>
           </div>
         </div>
@@ -110,7 +110,14 @@
         <div class="card-body">
           <div class="cost-row">
             <span>Preço Base ({{ bookingDetails()!.nights }} {{ bookingDetails()!.nights === 1 ? 'diária' : 'diárias' }})</span>
-            <span>R$ {{ bookingDetails()!.totalPrice | number:'1.2-2' }}</span>
+            <span>R$ {{ (bookingDetails()!.baseCost || bookingDetails()!.totalPrice) | number:'1.2-2' }}</span>
+          </div>
+          <div *ngIf="bookingDetails()!.appliedPromotion" class="cost-row discount-row">
+            <span class="discount-label">
+              <ng-icon name="lucideTag"></ng-icon>
+              Desconto ({{ bookingDetails()!.appliedPromotion?.name }} - {{ bookingDetails()!.appliedPromotion?.discountValue }}%)
+            </span>
+            <span class="discount-amount">- R$ {{ bookingDetails()!.discountAmount | number:'1.2-2' }}</span>
           </div>
           <div class="divider"></div>
           <div class="cost-row total-row">

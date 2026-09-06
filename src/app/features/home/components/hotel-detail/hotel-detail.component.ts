@@ -6,6 +6,7 @@ import { Hotel } from '../../../../core/models/hotel.model';
 import { Room, RoomType } from '../../../../core/models/room.model';
 import { BookingStateService } from '../../../../core/services/booking-state.service';
 import { RoomService } from '../../../../core/services/room.service';
+import { DiscountCalculatorService, DiscountResult } from '../../../../core/services/discount-calculator.service';
 import { PromotionBadgeComponent } from '../promotion-badge/promotion-badge.component';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -20,7 +21,9 @@ import {
   lucideFilter,
   lucideInfo,
   lucideX,
-  lucideShoppingBag
+  lucideShoppingBag,
+  lucideSparkles,
+  lucideGift
 } from '@ng-icons/lucide';
 
 @Component({
@@ -40,7 +43,9 @@ import {
       lucideFilter,
       lucideInfo,
       lucideX,
-      lucideShoppingBag
+      lucideShoppingBag,
+      lucideSparkles,
+      lucideGift
     })
   ],
   templateUrl: './hotel-detail.component.html',
@@ -54,6 +59,7 @@ export class HotelDetailComponent implements OnInit, OnChanges {
   private router = inject(Router);
   private bookingStateService = inject(BookingStateService);
   private roomService = inject(RoomService);
+  public discountCalculatorService = inject(DiscountCalculatorService);
 
   // Form Filter Fields
   filterCheckIn: string = '';
@@ -92,12 +98,12 @@ export class HotelDetailComponent implements OnInit, OnChanges {
       this.filterCheckIn = details.checkIn || '';
       this.filterCheckOut = details.checkOut || '';
       this.filterAdults = details.adults || 1;
-      this.filterChildren = details.children || 0;
+      this.filterChildren = details.childrenUnder5Count ?? details.children ?? 0;
 
       this.appliedCheckIn = details.checkIn || '';
       this.appliedCheckOut = details.checkOut || '';
       this.appliedAdults = details.adults || 1;
-      this.appliedChildren = details.children || 0;
+      this.appliedChildren = details.childrenUnder5Count ?? details.children ?? 0;
       this.appliedNights = details.nights || 0;
       this.isFilterApplied = true;
 
@@ -255,35 +261,84 @@ export class HotelDetailComponent implements OnInit, OnChanges {
       this.selectedRooms.push(room);
     }
 
-    if (this.selectedRooms.length > 0) {
-      this.bookingStateService.setBookingDetails({
-        hotel: this.hotel,
-        selectedRooms: this.selectedRooms,
-        checkIn: this.appliedCheckIn,
-        checkOut: this.appliedCheckOut,
-        adults: this.appliedAdults,
-        children: this.appliedChildren,
-        nights: this.appliedNights,
-        totalPrice: this.totalStayPrice
-      });
-    } else {
-      this.bookingStateService.clearBookingDetails();
-    }
+    this.saveBookingState();
   }
 
   isRoomSelected(room: Room): boolean {
     return this.selectedRooms.some((r) => r.id === room.id);
   }
 
-  calculateRoomTotalPrice(room: Room): number {
+  calculateRoomBasePrice(room: Room): number {
     return room.pricePerNight * (this.appliedNights || 1);
   }
 
-  get totalStayPrice(): number {
+  calculateRoomTotalPrice(room: Room): number {
+    const base = this.calculateRoomBasePrice(room);
+    const result = this.discountCalculatorService.calculateDiscount(
+      base,
+      this.appliedAdults,
+      this.appliedChildren,
+      this.appliedCheckIn,
+      this.appliedCheckOut,
+      this.hotel,
+    );
+    return result.totalPrice;
+  }
+
+  calculateRoomDiscountResult(room: Room): DiscountResult {
+    const base = this.calculateRoomBasePrice(room);
+    return this.discountCalculatorService.calculateDiscount(
+      base,
+      this.appliedAdults,
+      this.appliedChildren,
+      this.appliedCheckIn,
+      this.appliedCheckOut,
+      this.hotel,
+    );
+  }
+
+  get baseStayPrice(): number {
     return this.selectedRooms.reduce(
-      (sum, room) => sum + this.calculateRoomTotalPrice(room),
+      (sum, room) => sum + this.calculateRoomBasePrice(room),
       0
     );
+  }
+
+  get discountResult(): DiscountResult {
+    return this.discountCalculatorService.calculateDiscount(
+      this.baseStayPrice,
+      this.appliedAdults,
+      this.appliedChildren,
+      this.appliedCheckIn,
+      this.appliedCheckOut,
+      this.hotel,
+    );
+  }
+
+  get totalStayPrice(): number {
+    return this.discountResult.totalPrice;
+  }
+
+  private saveBookingState(): void {
+    if (this.selectedRooms.length > 0) {
+      const discountRes = this.discountResult;
+      this.bookingStateService.setBookingDetails({
+        hotel: this.hotel,
+        selectedRooms: this.selectedRooms,
+        checkIn: this.appliedCheckIn,
+        checkOut: this.appliedCheckOut,
+        adults: this.appliedAdults,
+        childrenUnder5Count: this.appliedChildren,
+        children: this.appliedChildren,
+        nights: this.appliedNights,
+        baseCost: discountRes.baseCost,
+        discountAmount: discountRes.discountAmount,
+        totalPrice: discountRes.totalPrice,
+        appliedPromotion: discountRes.appliedPromotion,
+      });
+    } else {
+      this.bookingStateService.clearBookingDetails();
+    }
   }
 
   proceedToCheckout(): void {
@@ -291,17 +346,7 @@ export class HotelDetailComponent implements OnInit, OnChanges {
       return;
     }
 
-    this.bookingStateService.setBookingDetails({
-      hotel: this.hotel,
-      selectedRooms: this.selectedRooms,
-      checkIn: this.appliedCheckIn,
-      checkOut: this.appliedCheckOut,
-      adults: this.appliedAdults,
-      children: this.appliedChildren,
-      nights: this.appliedNights,
-      totalPrice: this.totalStayPrice
-    });
-
+    this.saveBookingState();
     this.router.navigate(['/checkout']);
   }
 }

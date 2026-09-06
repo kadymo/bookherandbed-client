@@ -807,6 +807,50 @@
   transform: rotate(180deg);
 }
 
+.room-promo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: #34d399;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+  margin-bottom: 2px;
+}
+
+.original-price-strikethrough {
+  font-size: 0.85rem;
+  color: #94a3b8;
+  text-decoration: line-through;
+}
+
+.bottom-promo-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  margin-bottom: 2px;
+}
+
+.promo-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #34d399;
+  font-weight: 700;
+  background: rgba(16, 185, 129, 0.15);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.original-subtotal {
+  color: #94a3b8;
+  text-decoration: line-through;
+}
+
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }

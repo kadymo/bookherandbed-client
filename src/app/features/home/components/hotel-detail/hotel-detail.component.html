@@ -95,13 +95,17 @@
             <option [ngValue]="1">1 Adulto</option>
             <option [ngValue]="2">2 Adultos</option>
             <option [ngValue]="3">3 Adultos</option>
-            <option [ngValue]="4">4+ Adultos</option>
+            <option [ngValue]="4">4 Adultos</option>
+            <option [ngValue]="5">5 Adultos</option>
+            <option [ngValue]="6">6 Adultos</option>
+            <option [ngValue]="7">7 Adultos</option>
+            <option [ngValue]="8">8+ Adultos</option>
           </select>
         </div>
       </div>
 
       <div class="filter-field">
-        <label for="roomChildren">Crianças</label>
+        <label for="roomChildren">Crianças (&lt; 5 anos)</label>
         <div class="input-with-icon">
           <ng-icon name="lucideUsers" class="field-icon"></ng-icon>
           <select id="roomChildren" [(ngModel)]="filterChildren">
@@ -147,7 +151,7 @@
       </span>
       <span class="summary-badge">
         <ng-icon name="lucideUser"></ng-icon>
-        {{ appliedAdults }} adulto(s), {{ appliedChildren }} criança(s)
+        {{ appliedAdults }} adulto(s), {{ appliedChildren }} criança(s) (&lt; 5 anos)
       </span>
     </div>
     }
@@ -206,8 +210,16 @@
 
           <!-- Price display AFTER applying filter -->
           <ng-container *ngIf="isFilterApplied">
+            @let roomDiscount = calculateRoomDiscountResult(room);
+            <div *ngIf="roomDiscount.appliedPromotion" class="room-promo-badge">
+              <ng-icon name="lucideTag"></ng-icon>
+              <span>{{ roomDiscount.appliedPromotion.name }} (-{{ roomDiscount.appliedPromotion.discountValue }}%)</span>
+            </div>
+            <div *ngIf="roomDiscount.appliedPromotion" class="original-price-strikethrough">
+              R$ {{ roomDiscount.baseCost | number:'1.2-2' }}
+            </div>
             <div class="price-value highlight-total">
-              R$ {{ calculateRoomTotalPrice(room) | number:'1.2-2' }}
+              R$ {{ roomDiscount.totalPrice | number:'1.2-2' }}
             </div>
             <div class="price-subtitle">
               total para {{ appliedNights }} {{ appliedNights === 1 ? 'diária' : 'diárias' }}
@@ -280,13 +292,20 @@
           </span>
           <span class="pill">
             <ng-icon name="lucideUser"></ng-icon>
-            {{ appliedAdults }} adulto(s), {{ appliedChildren }} criança(s)
+            {{ appliedAdults }} adulto(s), {{ appliedChildren }} criança(s) (&lt; 5 anos)
           </span>
         </div>
       </div>
 
       <div class="bottom-bar-actions">
         <div class="total-price-display">
+          <div *ngIf="discountResult.appliedPromotion" class="bottom-promo-info">
+            <span class="promo-title">
+              <ng-icon name="lucideTag"></ng-icon>
+              {{ discountResult.appliedPromotion.name }} (-{{ discountResult.appliedPromotion.discountValue }}%)
+            </span>
+            <span class="original-subtotal">R$ {{ baseStayPrice | number:'1.2-2' }}</span>
+          </div>
           <span class="total-label">Total a pagar</span>
           <span class="total-amount">R$ {{ totalStayPrice | number:'1.2-2' }}</span>
         </div>
