@@ -11,6 +11,7 @@ import {
   BookingDetails,
   BookingStateService,
 } from '../../core/services/booking-state.service';
+import { DiscountCalculatorService } from '../../core/services/discount-calculator.service';
 import {
   dateRangeValidator,
   minSelectedRoomsValidator,
@@ -36,6 +37,7 @@ import {
   lucideLoader,
   lucideCircleAlert,
   lucideLogIn,
+  lucideTag,
 } from '@ng-icons/lucide';
 
 @Component({
@@ -55,6 +57,7 @@ import {
       lucideLoader,
       lucideCircleAlert,
       lucideLogIn,
+      lucideTag,
     }),
   ],
   templateUrl: './checkout.component.html',
@@ -66,6 +69,7 @@ export class CheckoutComponent implements OnInit {
   private bookingStateService = inject(BookingStateService);
   private reservationService = inject(ReservationService);
   private roomService = inject(RoomService);
+  private discountCalculatorService = inject(DiscountCalculatorService);
   public authService = inject(AuthService);
 
   bookingDetails: BookingDetails | null = null;
@@ -104,6 +108,10 @@ export class CheckoutComponent implements OnInit {
       this.bookingDetails?.guestInfo?.phone || '',
     );
     const initialCpf = formatCPF(this.bookingDetails?.guestInfo?.cpf || '');
+    const initialChildren =
+      this.bookingDetails?.childrenUnder5Count ??
+      this.bookingDetails?.children ??
+      0;
 
     this.checkoutForm = this.fb.group(
       {
@@ -123,8 +131,12 @@ export class CheckoutComponent implements OnInit {
           this.bookingDetails?.adults ?? 1,
           [Validators.required, Validators.min(1)],
         ],
+        childrenUnder5Count: [
+          initialChildren,
+          [Validators.required, Validators.min(0)],
+        ],
         children: [
-          this.bookingDetails?.children ?? 0,
+          initialChildren,
           [Validators.required, Validators.min(0)],
         ],
         selectedRooms: [
@@ -140,7 +152,11 @@ export class CheckoutComponent implements OnInit {
     );
 
     this.updateBookingDetailsFromForm();
-    this.checkoutForm.valueChanges.subscribe(() => {
+    this.checkoutForm.valueChanges.subscribe((vals) => {
+      // Sync childrenUnder5Count and children controls if one changes
+      if (vals.childrenUnder5Count !== undefined && vals.children !== vals.childrenUnder5Count) {
+        this.checkoutForm.get('children')?.setValue(vals.childrenUnder5Count, { emitEvent: false });
+      }
       this.updateBookingDetailsFromForm();
     });
   }
@@ -151,7 +167,8 @@ export class CheckoutComponent implements OnInit {
     const checkIn = this.checkoutForm.get('checkIn')?.value || '';
     const checkOut = this.checkoutForm.get('checkOut')?.value || '';
     const adults = Number(this.checkoutForm.get('adults')?.value) || 1;
-    const children = Number(this.checkoutForm.get('children')?.value) || 0;
+    const childrenUnder5Count =
+      Number(this.checkoutForm.get('childrenUnder5Count')?.value) || 0;
 
     let nights = this.bookingDetails.nights;
     if (checkIn && checkOut) {
@@ -167,16 +184,29 @@ export class CheckoutComponent implements OnInit {
       (sum, room) => sum + room.pricePerNight,
       0,
     );
-    const totalPrice = pricePerNightSum * (nights || 1);
+    const baseCost = pricePerNightSum * (nights || 1);
+
+    const discountRes = this.discountCalculatorService.calculateDiscount(
+      baseCost,
+      adults,
+      childrenUnder5Count,
+      checkIn,
+      checkOut,
+      this.bookingDetails.hotel,
+    );
 
     this.bookingDetails = {
       ...this.bookingDetails,
       checkIn,
       checkOut,
       adults,
-      children,
+      childrenUnder5Count,
+      children: childrenUnder5Count,
       nights,
-      totalPrice,
+      baseCost: discountRes.baseCost,
+      discountAmount: discountRes.discountAmount,
+      totalPrice: discountRes.totalPrice,
+      appliedPromotion: discountRes.appliedPromotion,
     };
 
     if (checkIn && checkOut && this.bookingDetails.hotel?.id) {

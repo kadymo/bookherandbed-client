@@ -75,12 +75,12 @@
             </div>
 
             <div class="form-group">
-              <label for="children">Crianças (< 5 anos)</label>
-                  <input id="children" type="number" formControlName="children"
-                    [class.is-invalid]="isFieldInvalid('children')" />
-                  <span *ngIf="isFieldInvalid('children')" class="error-msg">
-                    O número de crianças não pode ser negativo.
-                  </span>
+              <label for="childrenUnder5Count">Crianças (&lt; 5 anos)</label>
+              <input id="childrenUnder5Count" type="number" formControlName="childrenUnder5Count"
+                [class.is-invalid]="isFieldInvalid('childrenUnder5Count')" />
+              <span *ngIf="isFieldInvalid('childrenUnder5Count')" class="error-msg">
+                O número de crianças não pode ser negativo.
+              </span>
             </div>
 
             <div class="form-group">
@@ -225,7 +225,7 @@
             <ng-icon name="lucideUsers" class="icon"></ng-icon>
             <div>
               <strong>Hóspedes:</strong>
-              <p>{{ bookingDetails.adults }} Adultos, {{ bookingDetails.children }} Crianças</p>
+              <p>{{ bookingDetails.adults }} Adultos, {{ bookingDetails.childrenUnder5Count }} Crianças (&lt; 5 anos)</p>
             </div>
           </div>
         </div>
@@ -240,6 +240,22 @@
             <span class="room-item-price">R$ {{ room.pricePerNight * bookingDetails.nights | number:'1.2-2' }}</span>
           </div>
           }
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="financial-breakdown">
+          <div class="breakdown-row">
+            <span>Subtotal (Preço Base)</span>
+            <span>R$ {{ bookingDetails.baseCost | number:'1.2-2' }}</span>
+          </div>
+          <div *ngIf="bookingDetails.appliedPromotion" class="breakdown-row discount-row">
+            <span class="discount-label">
+              <ng-icon name="lucideTag"></ng-icon>
+              {{ bookingDetails.appliedPromotion.name }} (-{{ bookingDetails.appliedPromotion.discountValue }}%)
+            </span>
+            <span class="discount-value">- R$ {{ bookingDetails.discountAmount | number:'1.2-2' }}</span>
+          </div>
         </div>
 
         <div class="divider"></div>

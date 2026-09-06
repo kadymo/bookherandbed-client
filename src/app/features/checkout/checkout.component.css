@@ -458,6 +458,36 @@
   font-weight: 700;
 }
 
+.financial-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.9rem;
+}
+
+.breakdown-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--text-muted);
+}
+
+.discount-row {
+  color: #34d399;
+  font-weight: 600;
+}
+
+.discount-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.discount-value {
+  color: #34d399;
+  font-weight: 700;
+}
+
 .total-row {
   display: flex;
   justify-content: space-between;

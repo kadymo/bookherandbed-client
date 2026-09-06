@@ -2,6 +2,8 @@ import { Injectable, signal } from '@angular/core';
 import { Hotel } from '../models/hotel.model';
 import { Room } from '../models/room.model';
 
+import { AppliedPromotionSnapshot } from '../models/reservation.model';
+
 export interface GuestInfo {
   fullName: string;
   email: string;
@@ -16,9 +18,13 @@ export interface BookingDetails {
   checkIn: string;
   checkOut: string;
   adults: number;
-  children: number;
+  childrenUnder5Count: number;
+  children?: number;
   nights: number;
+  baseCost: number;
+  discountAmount: number;
   totalPrice: number;
+  appliedPromotion?: AppliedPromotionSnapshot | null;
   guestInfo?: GuestInfo;
 }
 
