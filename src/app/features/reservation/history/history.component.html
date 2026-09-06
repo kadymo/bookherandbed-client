@@ -83,7 +83,7 @@
           <button
             *ngIf="res.status === 'BUSY'"
             [disabled]="!isCancelable(res)"
-            (click)="onCancel(getReservationId(res))"
+            (click)="openCancelModal(res)"
             class="btn-cancel"
             [title]="isCancelable(res) ? 'Solicitar cancelamento da reserva' : 'Cancelamento indisponível (requer mais de 3 dias de antecedência)'"
           >
@@ -93,4 +93,60 @@
       </div>
     </div>
   </div>
+
+  <!-- Modal: Confirmation before cancelling reservation -->
+  @if (showCancelModal()) {
+  <div class="modal-overlay" (click)="closeCancelModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <button type="button" class="modal-close-btn" (click)="closeCancelModal()">
+        <ng-icon name="lucideX"></ng-icon>
+      </button>
+
+      <div class="modal-header">
+        <div class="modal-icon-badge danger-icon-badge">
+          <ng-icon name="lucideCircleAlert"></ng-icon>
+        </div>
+        <h3>Solicitar Cancelamento</h3>
+      </div>
+
+      <div class="modal-body">
+        <p>
+          Tem certeza de que deseja cancelar a reserva para <strong>{{ getHotelName(selectedReservationToCancel()!) }}</strong>?
+        </p>
+
+        <div class="modal-info-box" *ngIf="selectedReservationToCancel()">
+          <div class="info-row">
+            <span class="label">Período:</span>
+            <span>{{ selectedReservationToCancel()!.startDate | date:'dd/MM/yyyy' }} até {{ selectedReservationToCancel()!.endDate | date:'dd/MM/yyyy' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Valor Total:</span>
+            <span class="highlight-gold">R$ {{ selectedReservationToCancel()!.totalCost | number:'1.2-2' }}</span>
+          </div>
+        </div>
+
+        @if (cancelErrorMessage()) {
+        <div class="error-alert-box">
+          <ng-icon name="lucideCircleX"></ng-icon>
+          <span>{{ cancelErrorMessage() }}</span>
+        </div>
+        }
+
+        <p class="sub-text warning-text">
+          Atenção: Ao confirmar o cancelamento, a reserva será desativada permanentemente.
+        </p>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" (click)="closeCancelModal()" [disabled]="isCancelling()">
+          Manter Reserva
+        </button>
+        <button type="button" class="btn-danger" (click)="executeCancelReservation()" [disabled]="isCancelling()">
+          <ng-icon *ngIf="isCancelling()" name="lucideLoader" class="spin"></ng-icon>
+          <span>{{ isCancelling() ? 'Cancelando...' : 'Confirmar Cancelamento' }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+  }
 </div>

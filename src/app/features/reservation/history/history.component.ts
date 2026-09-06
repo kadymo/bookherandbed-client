@@ -20,6 +20,8 @@ import {
   lucideBadgeAlert,
   lucideBadgeCheck,
   lucideBadgeX,
+  lucideX,
+  lucideCheck,
 } from '@ng-icons/lucide';
 
 @Component({
@@ -40,6 +42,8 @@ import {
       lucideBadgeAlert,
       lucideBadgeCheck,
       lucideBadgeX,
+      lucideX,
+      lucideCheck,
     }),
   ],
   templateUrl: './history.component.html',
@@ -52,6 +56,11 @@ export class ReservationHistoryComponent implements OnInit {
   reservations = signal<Reservation[]>([]);
   hotelsMap = new Map<string, string>();
   isLoading = signal(false);
+
+  showCancelModal = signal(false);
+  selectedReservationToCancel = signal<Reservation | null>(null);
+  isCancelling = signal(false);
+  cancelErrorMessage = signal<string | null>(null);
 
   ngOnInit() {
     this.loadHotelsAndHistory();
@@ -126,12 +135,40 @@ export class ReservationHistoryComponent implements OnInit {
     }
   }
 
-  onCancel(id: string) {
-    if (!confirm('Tem certeza que deseja cancelar esta reserva?')) return;
+  openCancelModal(reservation: Reservation) {
+    this.selectedReservationToCancel.set(reservation);
+    this.cancelErrorMessage.set(null);
+    this.showCancelModal.set(true);
+  }
+
+  closeCancelModal() {
+    this.showCancelModal.set(false);
+    this.selectedReservationToCancel.set(null);
+    this.cancelErrorMessage.set(null);
+  }
+
+  executeCancelReservation() {
+    const target = this.selectedReservationToCancel();
+    if (!target) return;
+
+    const id = this.getReservationId(target);
+    if (!id) return;
+
+    this.isCancelling.set(true);
+    this.cancelErrorMessage.set(null);
 
     this.reservationService.cancelReservation(id).subscribe({
-      next: () => this.loadHistory(),
-      error: (err) => alert(err.error?.message || 'Erro ao cancelar.'),
+      next: () => {
+        this.isCancelling.set(false);
+        this.closeCancelModal();
+        this.loadHistory();
+      },
+      error: (err) => {
+        this.isCancelling.set(false);
+        this.cancelErrorMessage.set(
+          err.error?.message || 'Erro ao processar solicitação de cancelamento.',
+        );
+      },
     });
   }
 }

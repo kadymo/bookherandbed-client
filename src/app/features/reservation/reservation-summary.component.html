@@ -141,13 +141,82 @@
       <!-- Actions -->
       <div class="actions">
         <button class="btn-cancel" (click)="onCancel()" [disabled]="isLoading()">Cancelar</button>
-        <button class="btn-confirm" (click)="onConfirm()" [disabled]="isLoading()">
+        <button class="btn-confirm" (click)="openConfirmModal()" [disabled]="isLoading()">
           <ng-icon *ngIf="isLoading()" name="lucideLoader" class="spin"></ng-icon>
-          <span>{{ isLoading() ? 'Confirmando...' : 'Confirmar Reserva' }}</span>
+          <span>Confirmar Reserva</span>
         </button>
       </div>
     </div>
   </div>
+
+  <!-- Modal: Confirmation before finalizing reservation -->
+  @if (showConfirmModal()) {
+  <div class="modal-overlay" (click)="closeConfirmModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <button type="button" class="modal-close-btn" (click)="closeConfirmModal()">
+        <ng-icon name="lucideX"></ng-icon>
+      </button>
+
+      <div class="modal-header">
+        <div class="modal-icon-badge">
+          <ng-icon name="lucideShieldCheck"></ng-icon>
+        </div>
+        <h3>Confirmar Finalização da Reserva</h3>
+      </div>
+
+      <div class="modal-body">
+        <p>
+          Você está prestes a confirmar sua reserva para <strong>{{ bookingDetails()?.hotel?.name }}</strong> no valor total de
+          <strong class="highlight-gold">R$ {{ bookingDetails()?.totalPrice | number:'1.2-2' }}</strong>.
+        </p>
+        <div class="modal-summary-pill" *ngIf="bookingDetails()">
+          <span><ng-icon name="lucideCalendar"></ng-icon> {{ bookingDetails()!.checkIn | date:'dd/MM/yyyy' }} a {{ bookingDetails()!.checkOut | date:'dd/MM/yyyy' }}</span>
+          <span><ng-icon name="lucideUsers"></ng-icon> {{ bookingDetails()!.adults }} adulto(s)</span>
+        </div>
+        <p class="sub-text">Deseja prosseguir com a confirmação?</p>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" (click)="closeConfirmModal()" [disabled]="isLoading()">
+          Voltar e Revisar
+        </button>
+        <button type="button" class="btn-primary" (click)="executeConfirmReservation()" [disabled]="isLoading()">
+          <ng-icon *ngIf="isLoading()" name="lucideLoader" class="spin"></ng-icon>
+          <span>{{ isLoading() ? 'Processando...' : 'Sim, Confirmar Reserva' }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+  }
+
+  <!-- Modal: Success feedback after reservation created -->
+  @if (showSuccessModal()) {
+  <div class="modal-overlay">
+    <div class="modal-card success-card">
+      <div class="modal-header">
+        <div class="modal-icon-badge success-icon-badge">
+          <ng-icon name="lucideCircleCheck"></ng-icon>
+        </div>
+        <h3>Reserva Realizada com Sucesso!</h3>
+      </div>
+
+      <div class="modal-body">
+        <p>
+          Sua reserva foi gravada com sucesso em nossa plataforma. Você pode acompanhar todos os detalhes e o status no seu histórico de reservas.
+        </p>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" (click)="goToHome()">
+          Voltar ao Início
+        </button>
+        <button type="button" class="btn-primary" (click)="goToProfileReservations()">
+          Minhas Reservas
+        </button>
+      </div>
+    </div>
+  </div>
+  }
 
   <ng-template #emptyState>
     <div class="empty-state-card">

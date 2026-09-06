@@ -20,7 +20,10 @@ import {
   lucideCreditCard,
   lucideShieldCheck,
   lucideCircleAlert,
+  lucideCircleCheck,
   lucideTag,
+  lucideX,
+  lucideCheck,
 } from '@ng-icons/lucide';
 
 @Component({
@@ -40,7 +43,10 @@ import {
       lucideCreditCard,
       lucideShieldCheck,
       lucideCircleAlert,
+      lucideCircleCheck,
       lucideTag,
+      lucideX,
+      lucideCheck,
     }),
   ],
   templateUrl: './reservation-summary.component.html',
@@ -56,6 +62,9 @@ export class ReservationSummaryComponent implements OnInit {
   isLoading = signal(false);
   errorMessage = signal<string | null>(null);
 
+  showConfirmModal = signal(false);
+  showSuccessModal = signal(false);
+
   ngOnInit() {
     this.bookingDetails.set(this.bookingStateService.getBookingDetails());
   }
@@ -65,7 +74,15 @@ export class ReservationSummaryComponent implements OnInit {
     this.router.navigate(['/']);
   }
 
-  onConfirm() {
+  openConfirmModal() {
+    this.showConfirmModal.set(true);
+  }
+
+  closeConfirmModal() {
+    this.showConfirmModal.set(false);
+  }
+
+  executeConfirmReservation() {
     const details = this.bookingDetails();
     const user = this.authService.currentUser();
     if (!details || !user) return;
@@ -89,9 +106,9 @@ export class ReservationSummaryComponent implements OnInit {
     this.reservationService.createReservation(reservationRequest).subscribe({
       next: () => {
         this.isLoading.set(false);
+        this.showConfirmModal.set(false);
+        this.showSuccessModal.set(true);
         this.bookingStateService.clearBookingDetails();
-        alert('Reserva confirmada com sucesso!');
-        this.router.navigate(['/']);
       },
       error: (err) => {
         this.isLoading.set(false);
@@ -100,5 +117,15 @@ export class ReservationSummaryComponent implements OnInit {
         );
       },
     });
+  }
+
+  goToProfileReservations() {
+    this.showSuccessModal.set(false);
+    this.router.navigate(['/profile']);
+  }
+
+  goToHome() {
+    this.showSuccessModal.set(false);
+    this.router.navigate(['/']);
   }
 }
