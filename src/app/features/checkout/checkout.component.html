@@ -70,7 +70,12 @@
               <label for="adults">Adultos (Mínimo 1)</label>
               <input id="adults" type="number" formControlName="adults" [class.is-invalid]="isFieldInvalid('adults')" />
               <span *ngIf="isFieldInvalid('adults')" class="error-msg">
-                O número de adultos deve ser maior que zero.
+                <ng-container *ngIf="checkoutForm.get('adults')?.hasError('capacityExceeded')">
+                  Capacidade máxima excedida (máx: {{ totalAdultCapacity }} adulto(s)).
+                </ng-container>
+                <ng-container *ngIf="!checkoutForm.get('adults')?.hasError('capacityExceeded')">
+                  O número de adultos deve ser maior que zero.
+                </ng-container>
               </span>
             </div>
 
@@ -79,7 +84,12 @@
               <input id="childrenUnder5Count" type="number" formControlName="childrenUnder5Count"
                 [class.is-invalid]="isFieldInvalid('childrenUnder5Count')" />
               <span *ngIf="isFieldInvalid('childrenUnder5Count')" class="error-msg">
-                O número de crianças não pode ser negativo.
+                <ng-container *ngIf="checkoutForm.get('childrenUnder5Count')?.hasError('capacityExceeded')">
+                  Capacidade máxima excedida (máx: {{ totalChildCapacity }} criança(s)).
+                </ng-container>
+                <ng-container *ngIf="!checkoutForm.get('childrenUnder5Count')?.hasError('capacityExceeded')">
+                  O número de crianças não pode ser negativo.
+                </ng-container>
               </span>
             </div>
 

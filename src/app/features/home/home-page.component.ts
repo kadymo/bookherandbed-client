@@ -149,6 +149,12 @@ export class HomePageComponent implements OnInit {
     if (totalGuests > 0) {
       params.guests = totalGuests;
     }
+    if (adultCount > 0) {
+      params.adults = adultCount;
+    }
+    if (childCount >= 0 && children !== null && children !== undefined && children !== '') {
+      params.children = childCount;
+    }
     if (maxPrice !== null && maxPrice !== undefined && maxPrice !== '') {
       const parsedMaxPrice = Number(maxPrice);
       if (!isNaN(parsedMaxPrice) && parsedMaxPrice > 0) {

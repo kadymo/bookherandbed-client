@@ -229,7 +229,6 @@
   cursor: pointer;
   white-space: nowrap;
   transition: all 0.2s ease;
-  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.25);
 }
 
 .btn-login-redirect:hover {
@@ -351,7 +350,6 @@
   border-radius: var(--radius-md);
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 4px 16px rgba(243, 214, 120, 0.3);
 }
 
 .submit-checkout-btn:hover {

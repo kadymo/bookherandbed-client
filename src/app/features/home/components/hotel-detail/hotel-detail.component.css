@@ -576,6 +576,37 @@
   font-weight: 600;
 }
 
+.empty-rooms-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 20px 24px;
+  background: var(--bg-surface);
+  border: 1px dashed var(--color-border-dashed);
+  border-radius: var(--radius-lg);
+  color: var(--text-main);
+  margin-bottom: 12px;
+}
+
+.empty-rooms-alert .alert-icon {
+  font-size: 24px;
+  color: var(--color-primary);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.empty-rooms-alert h4 {
+  margin: 0 0 4px 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.empty-rooms-alert p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
 /* Modal Styling */
 .modal-overlay {
   position: fixed;

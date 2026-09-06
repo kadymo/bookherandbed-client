@@ -39,27 +39,15 @@
                 <label for="adults">Adultos</label>
                 <div class="input-with-icon">
                   <ng-icon name="lucideUser" class="field-icon"></ng-icon>
-                  <select id="adults" formControlName="adults">
-                    <option value="">Qualquer quantidade</option>
-                    <option value="1">1 Adulto</option>
-                    <option value="2">2 Adultos</option>
-                    <option value="3">3 Adultos</option>
-                    <option value="4">4+ Adultos</option>
-                  </select>
+                  <input id="adults" type="number" min="1" formControlName="adults" placeholder="Qualquer quantidade" />
                 </div>
               </div>
 
               <div class="filter-group">
-                <label for="children">Crianças</label>
+                <label for="children">Crianças (&lt; 5 anos)</label>
                 <div class="input-with-icon">
                   <ng-icon name="lucideUsers" class="field-icon"></ng-icon>
-                  <select id="children" formControlName="children">
-                    <option value="">Qualquer quantidade</option>
-                    <option value="0">Sem crianças</option>
-                    <option value="1">1 Criança</option>
-                    <option value="2">2 Crianças</option>
-                    <option value="3">3+ Crianças</option>
-                  </select>
+                  <input id="children" type="number" min="0" formControlName="children" placeholder="Qualquer quantidade" />
                 </div>
               </div>
 

@@ -206,8 +206,8 @@ export class HotelDetailComponent implements OnInit, OnChanges {
     this.appliedNights = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     this.appliedCheckIn = this.filterCheckIn;
     this.appliedCheckOut = this.filterCheckOut;
-    this.appliedAdults = Number(this.filterAdults) || 1;
-    this.appliedChildren = Number(this.filterChildren) || 0;
+    this.appliedAdults = Math.max(1, Number(this.filterAdults) || 1);
+    this.appliedChildren = Math.max(0, Number(this.filterChildren) || 0);
 
     this.isFilterApplied = true;
 
@@ -263,13 +263,11 @@ export class HotelDetailComponent implements OnInit, OnChanges {
       return this.rooms;
     }
 
-    const suitable = this.rooms.filter(
+    return this.rooms.filter(
       (room) =>
         room.adultCapacity >= this.appliedAdults &&
         room.childcapacity >= this.appliedChildren
     );
-
-    return suitable.length > 0 ? suitable : this.rooms;
   }
 
   openNoticeModal(): void {

@@ -161,6 +161,24 @@ export class CheckoutComponent implements OnInit {
     });
   }
 
+  get totalAdultCapacity(): number {
+    return (
+      this.bookingDetails?.selectedRooms?.reduce(
+        (sum, room) => sum + (room.adultCapacity || 0),
+        0,
+      ) || 0
+    );
+  }
+
+  get totalChildCapacity(): number {
+    return (
+      this.bookingDetails?.selectedRooms?.reduce(
+        (sum, room) => sum + (room.childcapacity || 0),
+        0,
+      ) || 0
+    );
+  }
+
   updateBookingDetailsFromForm(): void {
     if (!this.bookingDetails) return;
 
@@ -169,6 +187,38 @@ export class CheckoutComponent implements OnInit {
     const adults = Number(this.checkoutForm.get('adults')?.value) || 1;
     const childrenUnder5Count =
       Number(this.checkoutForm.get('childrenUnder5Count')?.value) || 0;
+
+    const maxAdults = this.totalAdultCapacity;
+    const maxChildren = this.totalChildCapacity;
+
+    let hasCapacityError = false;
+    if (maxAdults > 0 && adults > maxAdults) {
+      this.checkoutForm.get('adults')?.setErrors({ capacityExceeded: true });
+      this.errorMessage.set(
+        `A quantidade de adultos (${adults}) excede a capacidade total máxima dos quartos selecionados (${maxAdults} adulto(s)).`,
+      );
+      hasCapacityError = true;
+    } else if (this.checkoutForm.get('adults')?.hasError('capacityExceeded')) {
+      this.checkoutForm.get('adults')?.setErrors(null);
+    }
+
+    if (maxChildren >= 0 && childrenUnder5Count > maxChildren) {
+      this.checkoutForm
+        .get('childrenUnder5Count')
+        ?.setErrors({ capacityExceeded: true });
+      if (!hasCapacityError) {
+        this.errorMessage.set(
+          `A quantidade de crianças (${childrenUnder5Count}) excede a capacidade total máxima dos quartos selecionados (${maxChildren} criança(s)).`,
+        );
+      }
+      hasCapacityError = true;
+    } else if (
+      this.checkoutForm
+        .get('childrenUnder5Count')
+        ?.hasError('capacityExceeded')
+    ) {
+      this.checkoutForm.get('childrenUnder5Count')?.setErrors(null);
+    }
 
     let nights = this.bookingDetails.nights;
     if (checkIn && checkOut) {
@@ -226,8 +276,9 @@ export class CheckoutComponent implements OnInit {
                   'Um ou mais quartos selecionados já possuem reserva para as datas informadas.',
                 );
               } else if (
+                !hasCapacityError &&
                 this.errorMessage() ===
-                'Um ou mais quartos selecionados já possuem reserva para as datas informadas.'
+                  'Um ou mais quartos selecionados já possuem reserva para as datas informadas.'
               ) {
                 this.errorMessage.set(null);
               }
